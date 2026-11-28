@@ -210,7 +210,7 @@ public class MainV4Red extends MainV3Red {
                 robot.shooter.updateShooterPIDFar();
 
 
-                robot.shooter.rpmSet(1200.0);
+                robot.shooter.rpmSet(1190.0);
             }
 
             if (gamepad2.y) {

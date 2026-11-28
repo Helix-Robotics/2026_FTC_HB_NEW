@@ -16,6 +16,7 @@ public class FeederV2 extends Feeder{
     protected final ElapsedTime breakDelay = new ElapsedTime();
 
     protected final ElapsedTime rampdownFeeder = new ElapsedTime();
+    protected final ElapsedTime intakeActionDelay = new ElapsedTime();
     public Servo gate;
     public DigitalChannel breakBeamStart;
     public DigitalChannel breakBeamEnd;
@@ -26,6 +27,8 @@ public class FeederV2 extends Feeder{
 
     private long count = 0;
     private int breakCycles;
+
+    boolean timerchecked = false;
 
     private static double FEED_MS_V2 = 500;
 
@@ -107,6 +110,10 @@ public class FeederV2 extends Feeder{
         return storageState;
     }
 
+    public void unFoul() {
+        intake.unjam();
+        setPower(0.45);
+    }
 
     @Override
     public void updateFeedMs(){
@@ -119,12 +126,21 @@ public class FeederV2 extends Feeder{
         updateStorageState();
         if (getStorageState() == StorageState.FULL) {
             light.green();
+            if (!timerchecked) {
+                intakeActionDelay.reset();
+                timerchecked = true;
+            }
+            if (intakeActionDelay.milliseconds() < 325) {
+                unFoul();
+            }
         }
         if (getStorageState() == StorageState.PARTIAL) {
             light.yellow();
+            timerchecked = false;
         }
         if (getStorageState() == StorageState.EMPTY) {
             light.blue();
+            timerchecked = false;
         }
     }
 
