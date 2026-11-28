@@ -17,7 +17,7 @@ public class ShooterSpinUpTuner extends OpMode {
     public static double P = ShooterV4.V3_SHOOTER_P;
     public static double D = ShooterV4.V3_SHOOTER_D;
     public static double F = ShooterV4.V3_SHOOTER_F;
-    public static double TARGET_TPS = 1150;
+    public static double TARGET_TPS = 1140;
     public static double TEST_DURATION_MS = 5000;
 
     private DcMotorEx shooter;
