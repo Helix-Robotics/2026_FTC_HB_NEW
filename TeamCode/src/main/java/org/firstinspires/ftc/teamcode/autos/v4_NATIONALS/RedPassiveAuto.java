@@ -38,7 +38,7 @@ public class RedPassiveAuto extends LinearOpMode {
 
 
         TrajectoryActionBuilder tab1 = md.actionBuilder(initialPose)
-                .waitSeconds(0.2);
+                .waitSeconds(0.25);
 
 
         TrajectoryActionBuilder tab2 = tab1.endTrajectory().fresh()

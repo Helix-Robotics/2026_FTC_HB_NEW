@@ -28,7 +28,7 @@ public class BluePassiveAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        Pose2d initialPose = new Pose2d(-59, -10.0, Math.toRadians(179.9));
+        Pose2d initialPose = new Pose2d(-59, -10, Math.PI);
 
         robot = new CommandsV4(hardwareMap, initialPose);
         robot.setIsBlue(true);
@@ -38,18 +38,17 @@ public class BluePassiveAuto extends LinearOpMode {
 
 
         TrajectoryActionBuilder tab1 = md.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(-58.5, -10.0));
+                .waitSeconds(0.25);
 
 
         TrajectoryActionBuilder tab2 = tab1.endTrajectory().fresh()
-                // -10 x y 10
-
-                .strafeToLinearHeading(new Vector2d(-47.19, -27.5), Math.toRadians(179.9));
+                .strafeToLinearHeading(new Vector2d(-48.0, -18.0), Math.PI);
 
 
         TrajectoryActionBuilder tab3 = tab2.endTrajectory().fresh()
-                .waitSeconds(0.75)
-                .strafeToLinearHeading(new Vector2d(-55.75,  -27.5), Math.toRadians(179.9));
+                .setTangent(-Math.PI / 2)
+                .splineToConstantHeading(new Vector2d(-48.0, -26.25), Math.PI)
+                .strafeToConstantHeading(new Vector2d(-56.5, -26.25));
 
 
 
@@ -60,22 +59,19 @@ public class BluePassiveAuto extends LinearOpMode {
 
 
         TrajectoryActionBuilder tab3__4 = tab3.endTrajectory().fresh()
-                .waitSeconds(0.25)
-                .strafeToConstantHeading(new Vector2d(-54.25, -27.5))
-                .waitSeconds(0.25)
-                .strafeToConstantHeading(new Vector2d(-55.75, -27.5))
-                .waitSeconds(0.25);
+                .strafeToConstantHeading(new Vector2d(-54.5, -22.5))
+                .strafeToConstantHeading(new Vector2d(-56.5, -22.5));
 
 
 
 
         TrajectoryActionBuilder tab3_4 = tab3__4.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-53,  -25), Math.toRadians(-167.5))
-                .waitSeconds(0.75);
+                .strafeToLinearHeading(new Vector2d(-53, -25), Math.toRadians(-165))
+                .waitSeconds(0.25);
 
 
         TrajectoryActionBuilder tab4 = tab3_4.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-47,  -57.266), Math.toRadians(179.9));
+                .strafeToLinearHeading(new Vector2d(-47, -57.266), Math.PI);
 
 
 
@@ -121,13 +117,13 @@ public class BluePassiveAuto extends LinearOpMode {
 
         runActionSafely(
                 new SequentialAction(
-
+                        robot.shooter.spinUpShooterAuto(),
                         robot.vision.checkForBlueSideTag(),
+                        trajectoryActionChosen1,
                         robot.shooter.launchAction(),
 
-                        trajectoryActionChosen2,
-
                         new ParallelAction(
+                                trajectoryActionChosen2,
                                 robot.intake.spinUpIntake(),
                                 robot.arm.armDownAction(),
                                 robot.feeder.startFeedAction()
@@ -202,7 +198,7 @@ public class BluePassiveAuto extends LinearOpMode {
                 action = robot.drivetrain
                         .actionBuilder(localizer.getPose())
                         //HOME
-                        .strafeToLinearHeading(new Vector2d(48.78,  54.266), Math.toRadians(0))
+                        .strafeToLinearHeading(new Vector2d(-48.78, -54.266), Math.PI)
                         .build();
             }
 

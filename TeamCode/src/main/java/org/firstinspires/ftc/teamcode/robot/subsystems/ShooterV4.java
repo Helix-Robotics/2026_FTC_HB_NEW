@@ -84,7 +84,7 @@ public class ShooterV4 extends ShooterAbstract {
             setHold(false);
             robot.intakeDirection(true);
             robot.feederDirection(false);
-            rpmSet(1135);
+            rpmSet(1130.0);
 
             shoot(true, 3, false, false);
             packet.put("Launch Status:", launchState);
