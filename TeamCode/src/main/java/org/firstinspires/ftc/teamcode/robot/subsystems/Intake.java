@@ -66,9 +66,9 @@ public class Intake {
     }
 
     public void unjam() {
-        intaking = true;
-        outtaking = false;
-        setPower(-0.6);
+        intaking = false;
+        outtaking = true;
+        setPower(0.2);
     }
 
     public void hold() {

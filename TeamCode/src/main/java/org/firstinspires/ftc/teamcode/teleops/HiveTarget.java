@@ -12,7 +12,7 @@ final class HiveTarget {
     private static final double[] TAG_OFFSETS = {-6.5, -2.75, 2.75, 6.5};
 
     enum AimPoint {
-        LEFT(-2.75), CENTER(0), RIGHT(2.75);
+        LEFT(-3.25), CENTER(0), RIGHT(3.25);
 
         final double inchesFromCenter;
 
