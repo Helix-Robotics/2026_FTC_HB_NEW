@@ -53,26 +53,26 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
 
 
         TrajectoryActionBuilder preloadPath = md.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(-59, 11.2845),
+                .strafeToConstantHeading(new Vector2d(-59, 10.75),
                         pathVelocity(40, Math.PI * 1.25),
                         new ProfileAccelConstraint(-30, 40));
 
         TrajectoryActionBuilder flowerApproachPath = preloadPath.endTrajectory().fresh()
 
 
-                .strafeToLinearHeading(new Vector2d(-26.616,  48.58), Math.toRadians(90),
+                .strafeToLinearHeading(new Vector2d(-24,  48.58), Math.toRadians(90),
                         pathVelocity(40, Math.PI * 1.25),
                         new ProfileAccelConstraint(-30, 40));
 
         TrajectoryActionBuilder flowerEntryPath = flowerApproachPath.endTrajectory().fresh()
                 .waitSeconds(0.25)
-                .strafeToConstantHeading(new Vector2d(-26.7575, 56.75),
+                .strafeToConstantHeading(new Vector2d(-24, 56.75),
                         pathVelocity(40, Math.PI * 1.25),
                         new ProfileAccelConstraint(-30, 40));
 
 
 
-        Vector2d flowerBackoff = new Vector2d(-26.7575, 54.75);
+        Vector2d flowerBackoff = new Vector2d(-24, 54.75);
         TrajectoryActionBuilder flowerPickupPath = flowerEntryPath.endTrajectory().fresh()
 
                 .waitSeconds(0.25)
@@ -150,38 +150,31 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                         new ProfileAccelConstraint(-30, 40)
                 );
 
+        VelConstraint collectionVelocity = pathVelocity(40, Math.PI * 1.25);
+        ProfileAccelConstraint collectionAcceleration = new ProfileAccelConstraint(-30, 40);
         TrajectoryActionBuilder nextApproachPath = secondShotPath.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(44.79, 22.5),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40));
+                .strafeToLinearHeading(new Vector2d(48, 18), 0,
+                        collectionVelocity, collectionAcceleration);
 
-        TrajectoryActionBuilder nextPickupPath = nextApproachPath.endTrajectory().fresh()
+        TrajectoryActionBuilder nextEntryPath = nextApproachPath.endTrajectory().fresh()
+                .setTangent(Math.PI / 2)
+                .splineToConstantHeading(new Vector2d(48, 26.25), 0,
+                        collectionVelocity, collectionAcceleration)
+                .strafeToConstantHeading(new Vector2d(56.5, 26.25),
+                        collectionVelocity, collectionAcceleration);
 
+        TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
+                .strafeToConstantHeading(new Vector2d(54.5, 22.5),
+                        collectionVelocity, collectionAcceleration)
+                .strafeToConstantHeading(new Vector2d(56.5, 22.5),
+                        collectionVelocity, collectionAcceleration);
 
+        TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(53, 25), Math.toRadians(15),
+                        collectionVelocity, collectionAcceleration)
+                .waitSeconds(0.25);
 
-                .strafeToLinearHeading(new Vector2d(57.5,  24.75), Math.toRadians(0),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
-
-
-
-
-                .waitSeconds(0.25)
-                .strafeToConstantHeading(new Vector2d(56, 24.75),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
-                .waitSeconds(0.25)
-                .strafeToConstantHeading(new Vector2d(57.5, 24.75),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
-                .waitSeconds(0.25)
-                .strafeToLinearHeading(new Vector2d(52.659,  22.97), Math.toRadians(15.0),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
-                .waitSeconds(0.67);
-
-
-        TrajectoryActionBuilder parkPath = nextPickupPath.endTrajectory().fresh()
+        TrajectoryActionBuilder parkPath = thirdShotPath.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(48.78,  54.266), Math.toRadians(0),
                         pathVelocity(67, Math.PI * 1.25),
                         new ProfileAccelConstraint(-67, 67));
@@ -234,7 +227,9 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
         Action pushRobot = pushRobotPath.build();
         Action toSecondShot = secondShotPath.build();
         Action approachNext = nextApproachPath.build();
+        Action enterNext = nextEntryPath.build();
         Action collectNext = nextPickupPath.build();
+        Action toThirdShot = thirdShotPath.build();
         Action park = parkPath.build();
 
 
@@ -260,6 +255,7 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                         ),
 
                         collectFlower,
+                        robot.arm.armUpAction(),
                         pushRobot,
 
 
@@ -275,21 +271,20 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                         robot.shooter.launchAction(),
 
                         robot.intake.stopIntake(),
-                        approachNext,
-
                         new ParallelAction(
-
-
-                                robot.arm.armDownAction(),
+                                approachNext,
                                 robot.intake.spinUpIntake(),
-                                robot.feeder.startFeedAction(),
-                                robot.shooter.spinUpShooterAuto()
+                                robot.arm.armDownAction(),
+                                robot.feeder.startFeedAction()
                         ),
-
-
-
-
+                        enterNext,
+                        robot.shooter.spinUpShooterAuto(),
                         collectNext,
+                        robot.arm.flowerShakeUp(),
+                        robot.arm.armDownAction(),
+                        toThirdShot,
+                        robot.intake.spinUpIntake(),
+                        robot.feeder.startFeedAction(),
                         robot.shooter.closeLaunchAction(),
                         park
 

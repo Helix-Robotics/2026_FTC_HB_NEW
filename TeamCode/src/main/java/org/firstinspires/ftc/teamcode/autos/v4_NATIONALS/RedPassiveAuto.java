@@ -37,7 +37,10 @@ public class RedPassiveAuto extends LinearOpMode {
         Localizer localizer = md.getLocalizer();
 
 
-        TrajectoryActionBuilder tab1 = md.actionBuilder(initialPose)
+        TrajectoryActionBuilder tab0 = md.actionBuilder(initialPose)
+                .strafeToLinearHeading(new Vector2d(58.5, 10.25), Math.toRadians(-6.5));
+
+        TrajectoryActionBuilder tab1 = tab0.endTrajectory().fresh()
                 .waitSeconds(0.25);
 
 
@@ -109,6 +112,7 @@ public class RedPassiveAuto extends LinearOpMode {
 
         if (isStopRequested()) return;
 
+        Action trajectoryActionChosen0 = tab0.build();
         Action trajectoryActionChosen1 = tab1.build();
         Action trajectoryActionChosen2 = tab2.build();
         Action trajectoryActionChosen3 = tab3.build();
@@ -124,6 +128,7 @@ public class RedPassiveAuto extends LinearOpMode {
 
         runActionSafely(
                 new SequentialAction(
+                        trajectoryActionChosen0,
                         robot.shooter.spinUpShooterAuto(),
                         robot.vision.checkForRedSideTag(),
                         trajectoryActionChosen1,
