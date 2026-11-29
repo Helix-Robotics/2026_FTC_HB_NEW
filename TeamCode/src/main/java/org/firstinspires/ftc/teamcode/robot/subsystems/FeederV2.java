@@ -130,7 +130,7 @@ public class FeederV2 extends Feeder{
 //                intakeActionDelay.reset();
 //                timerchecked = true;
 //            }
-//            if (intakeActionDelay.milliseconds() < 325) {
+//            if (intakeActionDelay.milliseconds() < 750) {
 //                unFoul();
 //            }
         }

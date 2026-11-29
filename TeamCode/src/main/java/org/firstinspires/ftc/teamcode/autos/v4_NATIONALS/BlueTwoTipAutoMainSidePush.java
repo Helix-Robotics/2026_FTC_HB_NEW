@@ -284,7 +284,8 @@ public class BlueTwoTipAutoMainSidePush extends LinearOpMode {
                         robot.intake.spinUpIntake(),
                         robot.feeder.startFeedAction(),
                         robot.shooter.closeLaunchAction(),
-                        park
+                        park,
+                        robot.arm.armUpAction()
 
 
 

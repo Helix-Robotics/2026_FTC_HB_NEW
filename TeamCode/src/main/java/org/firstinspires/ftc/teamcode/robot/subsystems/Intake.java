@@ -95,7 +95,7 @@ public class Intake {
     public void out() {
         intaking = false;
         outtaking = true;
-        setPower(0.6);
+        setPower(0.8);
     }
 
 
