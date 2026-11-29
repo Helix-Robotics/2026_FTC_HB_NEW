@@ -126,13 +126,13 @@ public class FeederV2 extends Feeder{
         updateStorageState();
         if (getStorageState() == StorageState.FULL) {
             light.green();
-            if (!timerchecked) {
-                intakeActionDelay.reset();
-                timerchecked = true;
-            }
-            if (intakeActionDelay.milliseconds() < 325) {
-                unFoul();
-            }
+//            if (!timerchecked) {
+//                intakeActionDelay.reset();
+//                timerchecked = true;
+//            }
+//            if (intakeActionDelay.milliseconds() < 325) {
+//                unFoul();
+//            }
         }
         if (getStorageState() == StorageState.PARTIAL) {
             light.yellow();
