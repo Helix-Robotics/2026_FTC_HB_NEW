@@ -145,7 +145,7 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                         new ProfileAccelConstraint(-30, 40)
                 )
                 .strafeToConstantHeading(
-                        new Vector2d(61, 10),
+                        new Vector2d(58.5, 10),
                         pathVelocity(40, Math.PI * 1.25),
                         new ProfileAccelConstraint(-30, 40)
                 );
