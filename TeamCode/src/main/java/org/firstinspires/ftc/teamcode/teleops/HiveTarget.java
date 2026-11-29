@@ -36,6 +36,7 @@ final class HiveTarget {
         int firstTag = blue ? 38 : 30;
         HiveTarget firstCell = findCell(tags, firstTag);
         HiveTarget secondCell = findCell(tags, firstTag + TAG_OFFSETS.length);
+
         if (firstCell != null && secondCell != null) {
             return null;
         }
@@ -53,6 +54,7 @@ final class HiveTarget {
             int index = tag.getFiducialId() - firstTag;
             if (index < 0 || index >= TAG_OFFSETS.length) {
                 continue;
+
             }
             Pose3D pose = tag.getTargetPoseCameraSpace();
             if (pose == null) {
@@ -115,7 +117,6 @@ final class HiveTarget {
 
     AimPoint chooseAimPoint(AimPoint previous, double cornerDifference) {
         double difference = distanceDifferenceInches;
-        // A smaller exit threshold keeps noisy readings from bouncing between a corner and center.
         double returnToCenter = cornerDifference * 2 / 3;
         if (difference > cornerDifference || (previous == AimPoint.LEFT && difference > returnToCenter)) {
             return AimPoint.LEFT;

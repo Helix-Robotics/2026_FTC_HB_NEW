@@ -160,17 +160,17 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                 .setTangent(Math.PI / 2)
                 .splineToConstantHeading(new Vector2d(48, 26.25), 0,
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(56.5, 26.25),
+                .strafeToConstantHeading(new Vector2d(57, 26.25),
                         collectionVelocity, collectionAcceleration);
 
         TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(54.5, 22.5),
+                .strafeToConstantHeading(new Vector2d(55, 22.5),
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(56.5, 22.5),
+                .strafeToConstantHeading(new Vector2d(57.1, 22.5),
                         collectionVelocity, collectionAcceleration);
 
         TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(53, 25), Math.toRadians(15),
+                .strafeToLinearHeading(new Vector2d(54, 25), Math.toRadians(15),
                         collectionVelocity, collectionAcceleration)
                 .waitSeconds(0.25);
 

@@ -20,11 +20,10 @@ import java.util.List;
 @TeleOp(name = "One Person V4 Red Teleop")
 public class OnePersonMainV4Red extends MainV3Red {
 
-    public static double headingP = 0.02;
+    public static double headingP = 0.023;
     public static double headingD = 0.003;
     public static double maxTurnPower = 0.25;
     public static double turnStickDeadband = 0.08;
-    public static double maxShotTurnDegrees = 2;
     public static double hiveCornerDifferenceInches = 3;
 
     public static double hiveLeftAimOffsetDegrees = 2.5; // pos aim right
@@ -32,7 +31,8 @@ public class OnePersonMainV4Red extends MainV3Red {
 
     private double heldHeading = Double.NaN;
     private double shotStartHeading = Double.NaN;
-    private boolean shootTriggerWasHeld;
+    private boolean leftTriggerWasHeld;
+    private boolean rightTriggerWasHeld;
     private double lastTagFrame = Double.NaN;
     private long lastTagFrameMs;
     private boolean hiveLock;
@@ -53,7 +53,8 @@ public class OnePersonMainV4Red extends MainV3Red {
         CommandAbstract.alignStatus = CommandAbstract.ALIGN_STATUS.PENDING;
         heldHeading = Double.NaN;
         shotStartHeading = Double.NaN;
-        shootTriggerWasHeld = false;
+        leftTriggerWasHeld = false;
+        rightTriggerWasHeld = false;
         lastTagFrame = Double.NaN;
         hiveLock = false;
         hiveTriggerWasHeld = false;
@@ -95,32 +96,30 @@ public class OnePersonMainV4Red extends MainV3Red {
             hiveAimPoint = HiveTarget.AimPoint.CENTER;
         }
         hiveTriggerWasHeld = hiveTriggerHeld;
-        boolean manualTurn = !hiveLock && Math.abs(turnStick) > turnStickDeadband;
+        boolean manualTurn = Math.abs(turnStick) > turnStickDeadband;
         double heading = Math.toDegrees(robot.drivetrain.getGyroRadians());
         double turnRate = robot.drivetrain.getIMU().getRobotAngularVelocity(AngleUnit.DEGREES).zRotationRate;
 
-        if (!hiveLock || !Double.isFinite(heading)) {
+        if (!hiveLock || manualTurn || !Double.isFinite(heading)) {
             heldHeading = Double.NaN;
         } else if (gamepad1.a || !Double.isFinite(heldHeading)) {
             heldHeading = heading;
         }
 
 
-        boolean shootTriggerHeld = gamepad2.left_trigger > 0.75 || gamepad1.right_trigger > 0.75;
-        boolean shootPressed = shootTriggerHeld && !shootTriggerWasHeld;
-        shootTriggerWasHeld = shootTriggerHeld;
+        boolean leftShootTriggerHeld = gamepad2.left_trigger > 0.75;
+        boolean rightShootTriggerHeld = gamepad1.right_trigger > 0.75;
+        boolean shootPressed = (leftShootTriggerHeld && !leftTriggerWasHeld)
+                || (rightShootTriggerHeld && !rightTriggerWasHeld);
+        leftTriggerWasHeld = leftShootTriggerHeld;
+        rightTriggerWasHeld = rightShootTriggerHeld;
         if (shootPressed && !shotInProgress) {
             shotStartHeading = heading;
         }
         double shotHeadingChange = Math.abs(AngleUnit.normalizeDegrees(heading - shotStartHeading));
-        boolean shotHeadingOkay = Double.isFinite(shotHeadingChange) && shotHeadingChange <= maxShotTurnDegrees;
         LLResult frame = robot.vision.getLatestResult();
         boolean freshFrame = isFreshTagFrame(frame);
-        updateHiveAim(frame, freshFrame, !shotInProgress && !shootPressed, heading);
-        boolean blue = robot.getIsBlue();
-        boolean hasTarget = hiveLock ? hasHiveTarget
-                : freshFrame && robot.getFilteredCameraTagX(blue ? 41 : 33, blue ? 42 : 34) > -180;
-        boolean missingStartTarget = !shotInProgress && !hasTarget;
+        updateHiveAim(frame, freshFrame, manualTurn, !shotInProgress && !shootPressed, heading);
 
         /** Intake Related **/
         if (gamepad2.rightBumperWasPressed())
@@ -205,7 +204,7 @@ public class OnePersonMainV4Red extends MainV3Red {
             }
 
 
-            if (gamepad1.left_trigger > 0.5) {
+            if (gamepad2.left_trigger > 0.5) {
 //
                 robot.shooter.updateShooterPIDFar();
 
@@ -215,10 +214,6 @@ public class OnePersonMainV4Red extends MainV3Red {
 
             if (gamepad1.y) {
                 robot.stopshoot();
-            } else if (manualTurn || gamepad1.a || !shotHeadingOkay || missingStartTarget) {
-                if (robot.shooter.getLaunchState() != LaunchState.IDLE) {
-                    robot.stopshoot();
-                }
             } else {
                 robot.shoot(shootPressed, 4, false, false);
             }
@@ -307,9 +302,11 @@ public class OnePersonMainV4Red extends MainV3Red {
         telemetryShooting(telemetry, packet);
         if (!hiveLock) {
             telemetry.addData("Hive lock", "Off");
+        } else if (manualTurn) {
+            telemetry.addData("Hive lock", "Manual override");
         } else if (launchState != LaunchState.IDLE) {
             telemetry.addData("Hive lock", "Holding shot heading");
-        } else if (!hasTarget) {
+        } else if (!hasHiveTarget) {
             telemetry.addData("Hive lock", "Waiting for hive");
         } else {
             telemetry.addData("Hive lock", hiveAimPoint);
@@ -329,10 +326,12 @@ public class OnePersonMainV4Red extends MainV3Red {
         dashboard.sendTelemetryPacket(packet);
     }
 
-    private void updateHiveAim(LLResult frame, boolean freshFrame, boolean canChooseAim, double heading) {
-        if (!hiveLock || !freshFrame || gamepad1.a || !Double.isFinite(heading)) {
+    private void updateHiveAim(LLResult frame, boolean freshFrame, boolean manualTurn, boolean canChooseAim,
+                               double heading) {
+        if (!hiveLock || manualTurn || !freshFrame || gamepad1.a || !Double.isFinite(heading)) {
             hasHiveTarget = false;
-            lastHiveFrame = Double.NaN;
+            // Wait for a new camera frame after the driver finishes turning.
+            lastHiveFrame = hiveLock && manualTurn && freshFrame ? frame.getTimestamp() : Double.NaN;
         } else if (frame.getTimestamp() != lastHiveFrame) {
             lastHiveFrame = frame.getTimestamp();
             HiveTarget target = HiveTarget.find(frame.getFiducialResults(), robot.getIsBlue());
