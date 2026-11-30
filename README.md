@@ -1,6 +1,7 @@
 ## Helix Black Code for 2026 BioBuzz Season! 
 
 This repository contains the public FTC SDK for the BIOBUZZ (2026-2027) competition season for our team! 
+Connect to control hub at command:   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect 192.168.43.1:5555
 
 ## Welcome!
 This GitHub repository contains the source code that is used to build an Android app to control a *FIRST* Tech Challenge competition robot.  To use this SDK, download/clone the entire project to your local computer.
