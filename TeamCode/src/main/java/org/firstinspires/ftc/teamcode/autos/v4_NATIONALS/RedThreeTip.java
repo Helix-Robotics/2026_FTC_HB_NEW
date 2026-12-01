@@ -1,5 +1,3 @@
-
-
 package org.firstinspires.ftc.teamcode.autos.v4_NATIONALS;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -30,340 +28,169 @@ import java.util.Arrays;
 @Config
 @Autonomous(name = "Red Three Tip", group = "Autonomous")
 public class RedThreeTip extends LinearOpMode {
+    private static final double MAX_ANGULAR_VELOCITY = Math.PI * 1.25;
+    private static final double PARK_DEADLINE_SECONDS = 26.0;
+    private static final double STOP_SECONDS = 29.5;
 
     protected CommandAbstract robot;
 
-
     @Override
     public void runOpMode() {
-
-        Pose2d initialPose = new Pose2d(
-                -60,
-                14,
-                Math.toRadians(179.9)
-        );
+        Pose2d initialPose = new Pose2d(-60, 14, Math.toRadians(179.9));
 
         robot = new CommandsV4(hardwareMap, initialPose);
         robot.setIsBlue(false);
         robot.intakeDirection(true);
         robot.feederDirection(false);
 
-        MecanumDrive md = robot.drivetrain;
-        Localizer localizer = md.getLocalizer();
+        MecanumDrive drive = robot.drivetrain;
+        Localizer localizer = drive.getLocalizer();
 
-
-        TrajectoryActionBuilder preloadPath = md.actionBuilder(initialPose)
+        TrajectoryActionBuilder preloadPath = drive.actionBuilder(initialPose)
                 .strafeToConstantHeading(new Vector2d(-59, 10.75),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40));
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40));
 
-        TrajectoryActionBuilder flowerApproachPath = preloadPath.endTrajectory().fresh()
+        TrajectoryActionBuilder flowerApproach = preloadPath.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(-24, 48.58), Math.PI / 2,
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40));
 
-
-                .strafeToLinearHeading(new Vector2d(-24,  48.58), Math.toRadians(90),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40));
-
-        TrajectoryActionBuilder flowerEntryPath = flowerApproachPath.endTrajectory().fresh()
+        TrajectoryActionBuilder flowerEntry = flowerApproach.endTrajectory().fresh()
                 .waitSeconds(0.25)
                 .strafeToConstantHeading(new Vector2d(-24, 56.75),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40));
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40));
 
-
-
-        Vector2d flowerBackoff = new Vector2d(-24, 54.75);
-        TrajectoryActionBuilder flowerPickupPath = flowerEntryPath.endTrajectory().fresh()
-
+        TrajectoryActionBuilder collectFlower = flowerEntry.endTrajectory().fresh()
                 .waitSeconds(0.25)
-                .strafeToConstantHeading(flowerBackoff,
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
+                .strafeToConstantHeading(new Vector2d(-24, 54.75),
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40))
                 .strafeToConstantHeading(new Vector2d(-26.7575, 56.75),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40))
                 .waitSeconds(0.25)
-                .strafeToConstantHeading(flowerBackoff,
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
+                .strafeToConstantHeading(new Vector2d(-24, 54.75),
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40))
                 .strafeToConstantHeading(new Vector2d(-26.7575, 56.75),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40))
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40))
                 .waitSeconds(0.25)
-                .strafeToConstantHeading(flowerBackoff,
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40));
+                .strafeToConstantHeading(new Vector2d(-24, 54.75),
+                        pathVelocity(40), new ProfileAccelConstraint(-30, 40));
 
+        TrajectoryActionBuilder returnFromFlower = collectFlower.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(-59, 10.75), Math.toRadians(179.9),
+                        pathVelocity(45), new ProfileAccelConstraint(-40, 50));
 
+        TrajectoryActionBuilder collectGarden = returnFromFlower.endTrajectory().fresh()
+                .setTangent(Math.toRadians(80))
+                .splineToSplineHeading(new Pose2d(-56, 38, Math.PI / 2), Math.toRadians(112),
+                        pathVelocity(45), new ProfileAccelConstraint(-40, 50))
+                .splineToConstantHeading(new Vector2d(-61, 48), Math.PI / 2,
+                        pathVelocity(32), new ProfileAccelConstraint(-30, 40))
+                .strafeToConstantHeading(new Vector2d(-61, 60),
+                        pathVelocity(24), new ProfileAccelConstraint(-25, 30));
 
+        TrajectoryActionBuilder returnFromGarden = collectGarden.endTrajectory().fresh()
+                // Back away from the corner while holding the pickup heading.
+                .strafeToConstantHeading(new Vector2d(-56, 43),
+                        pathVelocity(32), new ProfileAccelConstraint(-30, 40))
+                .splineToSplineHeading(new Pose2d(-59, 10.75, Math.toRadians(179.9)), Math.toRadians(-95),
+                        pathVelocity(45), new ProfileAccelConstraint(-40, 50));
 
-
-
-
-
-
-
-        // Robot-center estimate at rear-bumper contact with the purple robot.
-        Vector2d pushContact = new Vector2d(-1.5, 55);
-        double pushHeading = Math.toRadians(179.9);
-        double approachTangent = Math.atan2(pushContact.y - flowerBackoff.y, pushContact.x - flowerBackoff.x);
-        VelConstraint detourVelocity = pathVelocity(45, Math.PI * 1.25);
-        ProfileAccelConstraint detourAcceleration = new ProfileAccelConstraint(-40, 50);
-        VelConstraint pushVelocity = pathVelocity(25, Math.PI * 1.25);
-        ProfileAccelConstraint pushAcceleration = new ProfileAccelConstraint(-40, 40);
-
-        TrajectoryActionBuilder pushRobotPath = flowerPickupPath.endTrajectory().fresh()
-                .setTangent(approachTangent)
-                .splineToSplineHeading(new Pose2d(pushContact, pushHeading), 0,
-                        detourVelocity, detourAcceleration)
-                .strafeToConstantHeading(new Vector2d(pushContact.x + 5, pushContact.y),
-                        pushVelocity, pushAcceleration);
-
-        TrajectoryActionBuilder secondShotPath = pushRobotPath.endTrajectory().fresh()
-                .setTangent(Math.toRadians(190))
-                .splineToConstantHeading(new Vector2d(pushContact.x - 5, pushContact.y - 4), -Math.PI / 2,
-                        detourVelocity, detourAcceleration)
-                .splineToSplineHeading(
-                        new Pose2d(22, 38, 0),
-                        0,
-                        detourVelocity,
-                        detourAcceleration
-                )
-                .strafeToConstantHeading(new Vector2d(30, 38),
-                        pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
-
-                .afterDisp(0, new SequentialAction(
-                        robot.arm.armUpAction(),
-                        robot.intake.spinUpIntake(),
-                        robot.feeder.startFeedAction(),
-                        robot.shooter.spinUpShooterAuto()
-                ))
-                .splineToConstantHeading(
-                        new Vector2d(57, 10),
-                        0,
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40)
-                )
-                .strafeToConstantHeading(
-                        new Vector2d(61, 10),
-                        pathVelocity(40, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-30, 40)
-                );
-
-        VelConstraint collectionVelocity = pathVelocity(40, Math.PI * 1.25);
-        ProfileAccelConstraint collectionAcceleration = new ProfileAccelConstraint(-30, 40);
-        TrajectoryActionBuilder nextApproachPath = secondShotPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(48, 18), 0,
-                        collectionVelocity, collectionAcceleration);
-
-        TrajectoryActionBuilder nextEntryPath = nextApproachPath.endTrajectory().fresh()
-                .setTangent(Math.PI / 2)
-                .splineToConstantHeading(new Vector2d(48, 26.25), 0,
-                        collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(56.5, 26.25),
-                        collectionVelocity, collectionAcceleration);
-
-        TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(54.5, 22.5),
-                        collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(56.5, 22.5),
-                        collectionVelocity, collectionAcceleration);
-
-        TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(53, 25), Math.toRadians(15),
-                        collectionVelocity, collectionAcceleration)
-                .waitSeconds(0.25);
-
-        TrajectoryActionBuilder parkPath = thirdShotPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(48.78,  54.266), Math.toRadians(0),
-                        pathVelocity(67, Math.PI * 1.25),
-                        new ProfileAccelConstraint(-67, 67));
-
-//
-//                .setTangent(Math.toRadians(180))
-//                .splineToConstantHeading(
-//                        new Vector2d(51, 16.5),
-//                        Math.toRadians(100),
-//                        pathVelocity(40, Math.PI * 1.25),
-//                        new ProfileAccelConstraint(-30, 40)
-//                )
-//                .splineToSplineHeading(
-//                        new Pose2d(45, 60, Math.toRadians(90)),
-//                        Math.toRadians(90),
-//                        pathVelocity(40, Math.PI * 1.25),
-//                        new ProfileAccelConstraint(-30, 40)
-//                );
-
-
-
-
-
-
-
-
+        TrajectoryActionBuilder parkPath = returnFromGarden.endTrajectory().fresh()
+                .setTangent(Math.toRadians(42))
+                // Match the exit tangent to the final straight segment.
+                .splineToConstantHeading(new Vector2d(-30, 36.5), Math.atan2(17.5, 48),
+                        pathVelocity(67), new ProfileAccelConstraint(-67, 67))
+                .strafeToConstantHeading(new Vector2d(18, 54),
+                        pathVelocity(67), new ProfileAccelConstraint(-67, 67));
 
         while (!isStopRequested() && !opModeIsActive()) {
-
             localizer.update();
-            Pose2d position = localizer.getPose();
-
-            telemetry.addData("X", position.position.x);
-            telemetry.addData("Y", position.position.y);
-            telemetry.addData(
-                    "deg",
-                    Math.toDegrees(position.heading.toDouble())
-            );
-            telemetry.update();
-        }
-
-        waitForStart();
-
-        if (isStopRequested()) return;
-
-        Action toPreload = preloadPath.build();
-        Action approachFlower = flowerApproachPath.build();
-        Action collectFlower = flowerPickupPath.build();
-        Action enterFlower = flowerEntryPath.build();
-        Action pushRobot = pushRobotPath.build();
-        Action toSecondShot = secondShotPath.build();
-        Action approachNext = nextApproachPath.build();
-        Action enterNext = nextEntryPath.build();
-        Action collectNext = nextPickupPath.build();
-        Action toThirdShot = thirdShotPath.build();
-        Action park = parkPath.build();
-
-
-        runActionSafely(
-                new SequentialAction(
-                        robot.arm.armUpAction(),
-                        toPreload,
-                        robot.shooter.launchAction(),
-
-                        approachFlower,
-                        robot.arm.flowerShakeUp(),
-                        robot.arm.armDownAction(),
-                        enterFlower,
-
-
-//
-                        new ParallelAction(
-
-
-                                robot.arm.armDownAction(),
-                                robot.intake.spinUpIntake(),
-                                robot.feeder.startFeedAction()
-                        ),
-
-                        collectFlower,
-                        robot.arm.armUpAction(),
-                        pushRobot,
-
-
-                        robot.intake.spinUpIntake(),
-                        robot.feeder.startFeedAction(),
-
-                        //arm down sequence
-
-
-
-                        toSecondShot,
-                        robot.vision.checkForRedSideTag(),
-                        robot.shooter.launchAction(),
-
-                        robot.intake.stopIntake(),
-                        new ParallelAction(
-                                approachNext,
-                                robot.intake.spinUpIntake(),
-                                robot.arm.armDownAction(),
-                                robot.feeder.startFeedAction()
-                        ),
-                        enterNext,
-                        robot.shooter.spinUpShooterAuto(),
-                        collectNext,
-                        robot.arm.flowerShakeUp(),
-                        robot.arm.armDownAction(),
-                        toThirdShot,
-                        robot.intake.spinUpIntake(),
-                        robot.feeder.startFeedAction(),
-                        robot.shooter.closeLaunchAction(),
-                        park
-
-
-
-
-
-
-
-
-
-
-
-                ),
-                29.5,
-                28.5
-        );
-    }
-
-
-    private VelConstraint pathVelocity(double maxWheelVel, double maxAngVel) {
-        MecanumKinematics kinematics = new MecanumKinematics(
-                MecanumDrive.PARAMS.inPerTick * MecanumDrive.PARAMS.trackWidthTicks,
-                MecanumDrive.PARAMS.inPerTick / MecanumDrive.PARAMS.lateralInPerTick);
-        return new MinVelConstraint(Arrays.asList(
-                kinematics.new WheelVelConstraint(maxWheelVel),
-                new AngularVelConstraint(maxAngVel)));
-    }
-
-    private void runActionSafely(
-            Action action,
-            double timeoutSeconds,
-            double goHome
-    ) {
-
-        ElapsedTime timer = new ElapsedTime();
-        TelemetryPacket packet = new TelemetryPacket();
-        boolean goingHome = false;
-
-        while (opModeIsActive() && timer.seconds() < timeoutSeconds) {
-
-            if (!goingHome && timer.seconds() > goHome) {
-
-                goingHome = true;
-
-                robot.stopshoot();
-                robot.intake.stop();
-
-                MecanumDrive md = robot.drivetrain;
-                Localizer localizer = md.getLocalizer();
-                localizer.update();
-
-                action = robot.drivetrain
-                        .actionBuilder(localizer.getPose())
-                        .strafeToLinearHeading(new Vector2d(48.78,  54.266), Math.toRadians(0),
-                                pathVelocity(67, Math.PI * 1.25),
-                                new ProfileAccelConstraint(-67, 67))
-                        .build();
-            }
-
-            if (!action.run(packet)) {
-                break;
-            }
-
-            telemetry.addData("Time", timer.seconds());
+            Pose2d pose = localizer.getPose();
+            telemetry.addData("X", pose.position.x);
+            telemetry.addData("Y", pose.position.y);
+            telemetry.addData("deg", Math.toDegrees(pose.heading.toDouble()));
             telemetry.update();
             idle();
         }
 
+        waitForStart();
+        if (isStopRequested()) return;
 
-        robot.stopshoot();
-        robot.setPower(0);
-        robot.intake.stop();
+        Action cycle = new SequentialAction(
+                robot.arm.armUpAction(),
+                preloadPath.build(),
+                robot.shooter.launchAction(),
 
-        robot.drivetrain.setDrivePowers(
-                new PoseVelocity2d(
-                        new Vector2d(0, 0),
-                        0
-                )
+                flowerApproach.build(),
+                robot.arm.flowerShakeUp(),
+                robot.arm.armDownAction(),
+                flowerEntry.build(),
+                new ParallelAction(robot.intake.spinUpIntake(), robot.feeder.startFeedAction()),
+                collectFlower.build(),
+                new ParallelAction(returnFromFlower.build(), robot.arm.armUpAction(),
+                        robot.shooter.spinUpShooterAuto()),
+                robot.vision.checkForRedSideTag(),
+                robot.shooter.launchAction(),
+
+
+                new ParallelAction(collectGarden.build(),
+                        robot.intake.spinUpIntake(), robot.feeder.startFeedAction()),
+                new ParallelAction(returnFromGarden.build(), robot.shooter.spinUpShooterAuto()),
+                robot.shooter.launchAction()
         );
+        runAndPark(cycle, parkPath.build(), drive, localizer);
+    }
+
+    private void runAndPark(Action cycle, Action park, MecanumDrive drive, Localizer localizer) {
+        ElapsedTime timer = new ElapsedTime();
+        TelemetryPacket packet = new TelemetryPacket();
+        Action current = cycle;
+        boolean parking = false;
+
+        try {
+            while (opModeIsActive() && timer.seconds() < STOP_SECONDS) {
+                if (!parking && timer.seconds() >= PARK_DEADLINE_SECONDS) {
+                    parking = true;
+                    robot.stopshoot();
+                    robot.intake.stop();
+                    localizer.update();
+                    Pose2d pose = localizer.getPose();
+                    TrajectoryActionBuilder emergencyPark = drive.actionBuilder(pose);
+                    VelConstraint velocity = pathVelocity(67);
+                    ProfileAccelConstraint acceleration = new ProfileAccelConstraint(-67, 67);
+                    if (pose.position.x < -30 && pose.position.y < 36.5) {
+                        emergencyPark = emergencyPark.strafeToLinearHeading(new Vector2d(-30, 36.5),
+                                Math.toRadians(179.9), velocity, acceleration);
+                    }
+                    current = emergencyPark.strafeToLinearHeading(new Vector2d(18, 54),
+                            Math.toRadians(179.9), velocity, acceleration).build();
+                }
+
+                if (!current.run(packet)) {
+                    if (parking) break;
+                    parking = true;
+                    robot.stopshoot();
+                    robot.intake.stop();
+                    current = park;
+                }
+
+                telemetry.addData("Time", timer.seconds());
+                telemetry.update();
+                idle();
+            }
+        } finally {
+            robot.stopshoot();
+            robot.setPower(0);
+            robot.intake.stop();
+            drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
+        }
+    }
+
+    private VelConstraint pathVelocity(double maxWheelVelocity) {
+        MecanumKinematics kinematics = new MecanumKinematics(
+                MecanumDrive.PARAMS.inPerTick * MecanumDrive.PARAMS.trackWidthTicks,
+                MecanumDrive.PARAMS.inPerTick / MecanumDrive.PARAMS.lateralInPerTick);
+        return new MinVelConstraint(Arrays.asList(
+                kinematics.new WheelVelConstraint(maxWheelVelocity),
+                new AngularVelConstraint(MAX_ANGULAR_VELOCITY)));
     }
 }

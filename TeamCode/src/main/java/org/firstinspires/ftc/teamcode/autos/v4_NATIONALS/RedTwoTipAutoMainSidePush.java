@@ -34,7 +34,7 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
     protected CommandAbstract robot;
 
 
-    @Override
+    @Override 
     public void runOpMode() {
 
         Pose2d initialPose = new Pose2d(
@@ -56,6 +56,7 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                 .strafeToConstantHeading(new Vector2d(-59, 10.75),
                         pathVelocity(40, Math.PI * 1.25),
                         new ProfileAccelConstraint(-30, 40));
+
 
         TrajectoryActionBuilder flowerApproachPath = preloadPath.endTrajectory().fresh()
 
@@ -119,25 +120,25 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                 .strafeToConstantHeading(new Vector2d(pushContact.x + 5, pushContact.y),
                         pushVelocity, pushAcceleration);
 
+        double hivePassY = 36.8;
         TrajectoryActionBuilder secondShotPath = pushRobotPath.endTrajectory().fresh()
                 .setTangent(Math.toRadians(190))
-                .splineToConstantHeading(new Vector2d(pushContact.x - 5, pushContact.y - 4), -Math.PI / 2,
+                .splineToConstantHeading(new Vector2d(pushContact.x - 5, pushContact.y - 5.2), -Math.PI / 2,
                         detourVelocity, detourAcceleration)
-                .splineToSplineHeading(
-                        new Pose2d(22, 38, 0),
-                        0,
-                        detourVelocity,
-                        detourAcceleration
-                )
-                .strafeToConstantHeading(new Vector2d(30, 38),
+                .splineToConstantHeading(new Vector2d(22, hivePassY), 0, detourVelocity, detourAcceleration)
+                .strafeToConstantHeading(new Vector2d(30, hivePassY),
                         pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
-
                 .afterDisp(0, new SequentialAction(
                         robot.arm.armUpAction(),
                         robot.intake.spinUpIntake(),
                         robot.feeder.startFeedAction(),
                         robot.shooter.spinUpShooterAuto()
                 ))
+                .strafeToConstantHeading(new Vector2d(34, hivePassY),
+                        pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
+                .afterDisp(0, robot.intake.stopIntake())
+                .splineToSplineHeading(new Pose2d(48, 16, 0), Math.toRadians(-45),
+                        pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
                 .splineToConstantHeading(
                         new Vector2d(57, 10),
                         0,
@@ -158,19 +159,25 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
 
         TrajectoryActionBuilder nextEntryPath = nextApproachPath.endTrajectory().fresh()
                 .setTangent(Math.PI / 2)
-                .splineToConstantHeading(new Vector2d(48, 26.25), 0,
+                .splineToConstantHeading(new Vector2d(48, 22.5), 0,
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(57, 26.25),
+                .strafeToConstantHeading(new Vector2d(57, 22.5),
                         collectionVelocity, collectionAcceleration);
 
         TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(55, 22.5),
+                .waitSeconds(0.5)
+                .strafeToConstantHeading(new Vector2d(55, 23),
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(57.1, 22.5),
-                        collectionVelocity, collectionAcceleration);
+
+                .strafeToConstantHeading(new Vector2d(57.25, 22.0),
+                        collectionVelocity, collectionAcceleration)
+                .waitSeconds(0.3);
+
+
+
 
         TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 25), Math.toRadians(15),
+                .strafeToLinearHeading(new Vector2d(54, 25), Math.toRadians(26.0),
                         collectionVelocity, collectionAcceleration)
                 .waitSeconds(0.25);
 
@@ -255,7 +262,6 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
                         ),
 
                         collectFlower,
-                        robot.arm.armUpAction(),
                         pushRobot,
 
 
@@ -267,7 +273,7 @@ public class RedTwoTipAutoMainSidePush extends LinearOpMode {
 
 
                         toSecondShot,
-                        robot.vision.checkForRedSideTag(),
+
                         robot.shooter.launchAction(),
 
                         robot.intake.stopIntake(),
