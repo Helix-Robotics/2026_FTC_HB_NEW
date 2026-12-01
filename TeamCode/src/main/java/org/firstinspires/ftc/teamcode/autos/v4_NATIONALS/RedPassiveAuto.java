@@ -52,8 +52,8 @@ public class RedPassiveAuto extends LinearOpMode {
 
         TrajectoryActionBuilder tab3 = tab2.endTrajectory().fresh()
                 .setTangent(Math.PI / 2)
-                .splineToConstantHeading(new Vector2d(48.0, 26.25), 0)
-                .strafeToConstantHeading(new Vector2d(56.5, 26.25));
+                .splineToConstantHeading(new Vector2d(48.0, 25.5), 0)
+                .strafeToConstantHeading(new Vector2d(56.5, 25.5));
 
 
 
@@ -64,19 +64,21 @@ public class RedPassiveAuto extends LinearOpMode {
 
 
 
+                .waitSeconds(0.5)
 
 
 
+                .strafeToConstantHeading(new Vector2d(54.5, 25))
 
-                .strafeToConstantHeading(new Vector2d(54.5, 22.5))
+                .strafeToConstantHeading(new Vector2d(56.5, 26))
 
-                .strafeToConstantHeading(new Vector2d(56.5, 22.5));
+                .waitSeconds(0.3);
 
 
 
 
         TrajectoryActionBuilder tab3_4 = tab3__4.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(53,  25), Math.toRadians(15.0))
+                .strafeToLinearHeading(new Vector2d(53,  25), Math.toRadians(27.5))
                 .waitSeconds(0.25);
 
 

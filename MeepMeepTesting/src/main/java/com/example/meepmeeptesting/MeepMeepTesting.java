@@ -1,5 +1,6 @@
 package com.example.meepmeeptesting;
 
+import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.AngularVelConstraint;
 import com.acmerobotics.roadrunner.MecanumKinematics;
 import com.acmerobotics.roadrunner.MinVelConstraint;
@@ -19,7 +20,9 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class MeepMeepTesting {
     // Match the Nationals robot's default MecanumDrive calibration.
@@ -29,14 +32,17 @@ public class MeepMeepTesting {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(800);
         String route = args.length > 0 ? args[0] : "red";
+        boolean bothNoPush = "no-push".equalsIgnoreCase(route);
+        boolean redNoPush = bothNoPush || "red-no-push".equalsIgnoreCase(route);
+        boolean blueNoPush = bothNoPush || "blue-no-push".equalsIgnoreCase(route);
         boolean showBoth = "both".equalsIgnoreCase(route);
-        boolean showRed = showBoth || "red".equalsIgnoreCase(route);
-        boolean showBlue = showBoth || "blue".equalsIgnoreCase(route);
+        boolean showRed = showBoth || redNoPush || "red".equalsIgnoreCase(route);
+        boolean showBlue = showBoth || blueNoPush || "blue".equalsIgnoreCase(route);
         if (showRed) {
-            meepMeep.addEntity(buildBot(meepMeep, false));
+            meepMeep.addEntity(buildBot(meepMeep, false, redNoPush));
         }
         if (showBlue) {
-            meepMeep.addEntity(buildBot(meepMeep, true));
+            meepMeep.addEntity(buildBot(meepMeep, true, blueNoPush));
         }
         if (!showRed && !showBlue) {
             meepMeep.addEntity(buildRedPassiveBot(meepMeep));
@@ -103,7 +109,7 @@ public class MeepMeepTesting {
                 parkPath.build());
     }
 
-    private static RoadRunnerBotEntity buildBot(MeepMeep meepMeep, boolean blue) {
+    private static RoadRunnerBotEntity buildBot(MeepMeep meepMeep, boolean blue, boolean noPush) {
         Pose2d initialPose = blue ? new Pose2d(60, -14, Math.toRadians(-0.1))
                 : new Pose2d(-60, 14, Math.toRadians(179.9));
         RoadRunnerBotEntity bot = new DefaultBotBuilder(meepMeep)
@@ -112,11 +118,11 @@ public class MeepMeepTesting {
                 .setConstraints(40, 40, NATIONALS_MAX_ANGULAR_VELOCITY,
                         NATIONALS_MAX_ANGULAR_VELOCITY, NATIONALS_TRACK_WIDTH)
                 .build();
-        bot.runAction(buildRoute(bot.getDrive().actionBuilder(initialPose), blue));
+        bot.runAction(buildRoute(bot.getDrive().actionBuilder(initialPose), blue, noPush));
         return bot;
     }
 
-    private static SequentialAction buildRoute(TrajectoryActionBuilder builder, boolean blue) {
+    private static SequentialAction buildRoute(TrajectoryActionBuilder builder, boolean blue, boolean noPush) {
         double side = blue ? -1 : 1;
         double rotation = blue ? Math.PI : 0;
         MecanumKinematics kinematics = new MecanumKinematics(NATIONALS_TRACK_WIDTH);
@@ -149,30 +155,38 @@ public class MeepMeepTesting {
                 .waitSeconds(0.25)
                 .strafeToConstantHeading(flowerBackoff, driveVelocity, driveAcceleration);
 
-        // Match the contact estimate and push path in RedTwoTipAutoMainSidePush.
-        Vector2d pushContact = new Vector2d(-1.5, 55).times(side);
-        double pushHeading = Math.toRadians(179.9) + rotation;
-        double approachTangent = Math.atan2(pushContact.y - flowerBackoff.y, pushContact.x - flowerBackoff.x);
+        List<Action> actions = new ArrayList<>(Arrays.asList(preloadPath.build(), flowerApproachPath.build(),
+                flowerEntryPath.build(), flowerPickupPath.build()));
+        double hivePassY = 36.8;
+        double passHeading = Math.toRadians(179.9) + rotation;
+        Vector2d hivePass = new Vector2d(22, hivePassY).times(side);
         VelConstraint detourVelocity = pathVelocity(kinematics, 45, NATIONALS_MAX_ANGULAR_VELOCITY);
         ProfileAccelConstraint detourAcceleration = new ProfileAccelConstraint(-40, 50);
-        VelConstraint pushVelocity = pathVelocity(kinematics, 25, NATIONALS_MAX_ANGULAR_VELOCITY);
-        ProfileAccelConstraint pushAcceleration = new ProfileAccelConstraint(-40, 40);
-
-        TrajectoryActionBuilder pushRobotPath = flowerPickupPath.endTrajectory().fresh()
-                .setTangent(approachTangent)
-                .splineToSplineHeading(new Pose2d(pushContact, pushHeading), rotation, detourVelocity, detourAcceleration)
-                .strafeToConstantHeading(new Vector2d(pushContact.x + 5 * side, pushContact.y),
-                        pushVelocity, pushAcceleration);
-
-        double hivePassY = 36.8;
-        double retreatY = pushContact.y - 5.2 * side;
-        TrajectoryActionBuilder secondShotPath = pushRobotPath.endTrajectory().fresh()
-                .setTangent(Math.toRadians(190) + rotation)
-                .splineToConstantHeading(new Vector2d(pushContact.x - 5 * side, retreatY),
-                        -Math.PI / 2 + rotation,
-                        detourVelocity, detourAcceleration)
-                .splineToConstantHeading(new Vector2d(22, hivePassY).times(side), rotation,
-                        detourVelocity, detourAcceleration)
+        TrajectoryActionBuilder toHivePass = flowerPickupPath.endTrajectory().fresh();
+        if (noPush) {
+            toHivePass = toHivePass.setTangent(Math.toRadians(-70) + rotation)
+                    .splineToConstantHeading(new Vector2d(-13, hivePassY).times(side), rotation,
+                            detourVelocity, detourAcceleration)
+                    .splineToSplineHeading(new Pose2d(hivePass, passHeading), rotation,
+                            detourVelocity, detourAcceleration);
+        } else {
+            Vector2d pushContact = new Vector2d(-1.5, 55).times(side);
+            double approachTangent = Math.atan2(pushContact.y - flowerBackoff.y, pushContact.x - flowerBackoff.x);
+            VelConstraint pushVelocity = pathVelocity(kinematics, 25, NATIONALS_MAX_ANGULAR_VELOCITY);
+            ProfileAccelConstraint pushAcceleration = new ProfileAccelConstraint(-40, 40);
+            TrajectoryActionBuilder pushRobotPath = toHivePass.setTangent(approachTangent)
+                    .splineToSplineHeading(new Pose2d(pushContact, passHeading), rotation,
+                            detourVelocity, detourAcceleration)
+                    .strafeToConstantHeading(new Vector2d(pushContact.x + 5 * side, pushContact.y),
+                            pushVelocity, pushAcceleration);
+            actions.add(pushRobotPath.build());
+            toHivePass = pushRobotPath.endTrajectory().fresh()
+                    .setTangent(Math.toRadians(190) + rotation)
+                    .splineToConstantHeading(new Vector2d(pushContact.x - 5 * side, pushContact.y - 5.2 * side),
+                            -Math.PI / 2 + rotation, detourVelocity, detourAcceleration)
+                    .splineToConstantHeading(hivePass, rotation, detourVelocity, detourAcceleration);
+        }
+        TrajectoryActionBuilder secondShotPath = toHivePass
                 .strafeToConstantHeading(new Vector2d(30, hivePassY).times(side), driveVelocity, driveAcceleration)
                 .strafeToConstantHeading(new Vector2d(34, hivePassY).times(side), driveVelocity, driveAcceleration)
                 .splineToSplineHeading(new Pose2d(new Vector2d(48, 16).times(side), rotation),
@@ -201,9 +215,9 @@ public class MeepMeepTesting {
                         new ProfileAccelConstraint(-67, 67));
 
         // Play the drivetrain route and its explicit waits without FTC hardware actions.
-        return new SequentialAction(preloadPath.build(), flowerApproachPath.build(), flowerEntryPath.build(),
-                flowerPickupPath.build(), pushRobotPath.build(), secondShotPath.build(), nextApproachPath.build(),
-                nextEntryPath.build(), nextPickupPath.build(), thirdShotPath.build(), parkPath.build());
+        actions.addAll(Arrays.asList(secondShotPath.build(), nextApproachPath.build(), nextEntryPath.build(),
+                nextPickupPath.build(), thirdShotPath.build(), parkPath.build()));
+        return new SequentialAction(actions);
     }
 
     private static VelConstraint pathVelocity(MecanumKinematics kinematics, double maxWheelVel, double maxAngVel) {
