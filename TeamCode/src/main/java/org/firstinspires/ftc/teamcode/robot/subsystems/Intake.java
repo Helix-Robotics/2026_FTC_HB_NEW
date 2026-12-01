@@ -80,7 +80,7 @@ public class Intake {
     public void shootingIntake() {
         intaking = true;
         outtaking = false;
-        setPower(-0.8);
+        setPower(0.05);
     }
 
     public void stop() {
