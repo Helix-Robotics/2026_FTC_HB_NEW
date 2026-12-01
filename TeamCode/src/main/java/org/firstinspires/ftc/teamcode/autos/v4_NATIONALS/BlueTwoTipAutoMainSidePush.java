@@ -44,7 +44,7 @@ public class BlueTwoTipAutoMainSidePush extends LinearOpMode {
         );
 
         robot = new CommandsV4(hardwareMap, initialPose);
-        robot.setIsBlue(false);
+        robot.setIsBlue(true);
         robot.intakeDirection(true);
         robot.feederDirection(false);
 
@@ -116,25 +116,25 @@ public class BlueTwoTipAutoMainSidePush extends LinearOpMode {
                 .strafeToConstantHeading(new Vector2d(pushContact.x - 5, pushContact.y),
                         pushVelocity, pushAcceleration);
 
+        double hivePassY = -36.8;
         TrajectoryActionBuilder secondShotPath = pushRobotPath.endTrajectory().fresh()
                 .setTangent(Math.toRadians(10))
-                .splineToConstantHeading(new Vector2d(pushContact.x + 5, pushContact.y + 4), Math.PI / 2,
+                .splineToConstantHeading(new Vector2d(pushContact.x + 5, pushContact.y + 5.2), Math.PI / 2,
                         detourVelocity, detourAcceleration)
-                .splineToSplineHeading(
-                        new Pose2d(-22, -38, Math.PI),
-                        Math.PI,
-                        detourVelocity,
-                        detourAcceleration
-                )
-                .strafeToConstantHeading(new Vector2d(-30, -38),
+                .splineToConstantHeading(new Vector2d(-22, hivePassY), Math.PI, detourVelocity, detourAcceleration)
+                .strafeToConstantHeading(new Vector2d(-30, hivePassY),
                         pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
-
                 .afterDisp(0, new SequentialAction(
                         robot.arm.armUpAction(),
                         robot.intake.spinUpIntake(),
                         robot.feeder.startFeedAction(),
                         robot.shooter.spinUpShooterAuto()
                 ))
+                .strafeToConstantHeading(new Vector2d(-34, hivePassY),
+                        pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
+                .afterDisp(0, robot.intake.stopIntake())
+                .splineToSplineHeading(new Pose2d(-48, -16, Math.PI), Math.toRadians(135),
+                        pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
                 .splineToConstantHeading(
                         new Vector2d(-57, -10),
                         Math.PI,
@@ -155,19 +155,21 @@ public class BlueTwoTipAutoMainSidePush extends LinearOpMode {
 
         TrajectoryActionBuilder nextEntryPath = nextApproachPath.endTrajectory().fresh()
                 .setTangent(-Math.PI / 2)
-                .splineToConstantHeading(new Vector2d(-48, -26.25), Math.PI,
+                .splineToConstantHeading(new Vector2d(-48, -22.5), Math.PI,
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(-56.5, -26.25),
+                .strafeToConstantHeading(new Vector2d(-57, -22.5),
                         collectionVelocity, collectionAcceleration);
 
         TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(-54.5, -22.5),
+                .waitSeconds(0.5)
+                .strafeToConstantHeading(new Vector2d(-55, -23),
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(-56.5, -22.5),
-                        collectionVelocity, collectionAcceleration);
+                .strafeToConstantHeading(new Vector2d(-57.25, -22.0),
+                        collectionVelocity, collectionAcceleration)
+                .waitSeconds(0.3);
 
         TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-53, -25), Math.toRadians(-165),
+                .strafeToLinearHeading(new Vector2d(-54, -25), Math.toRadians(-154),
                         collectionVelocity, collectionAcceleration)
                 .waitSeconds(0.25);
 
@@ -253,7 +255,6 @@ public class BlueTwoTipAutoMainSidePush extends LinearOpMode {
                         ),
 
                         collectFlower,
-                        robot.arm.armUpAction(),
                         pushRobot,
 
 
@@ -265,7 +266,6 @@ public class BlueTwoTipAutoMainSidePush extends LinearOpMode {
 
 
                         toSecondShot,
-                        robot.vision.checkForBlueSideTag(),
                         robot.shooter.launchAction(),
 
                         robot.intake.stopIntake(),

@@ -28,7 +28,7 @@ public class MeepMeepTesting {
 
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(800);
-        String route = args.length > 0 ? args[0] : "passive";
+        String route = args.length > 0 ? args[0] : "red";
         boolean showBoth = "both".equalsIgnoreCase(route);
         boolean showRed = showBoth || "red".equalsIgnoreCase(route);
         boolean showBlue = showBoth || "blue".equalsIgnoreCase(route);
@@ -123,19 +123,21 @@ public class MeepMeepTesting {
         VelConstraint driveVelocity = pathVelocity(kinematics, 40, NATIONALS_MAX_ANGULAR_VELOCITY);
         ProfileAccelConstraint driveAcceleration = new ProfileAccelConstraint(-30, 40);
         Vector2d flower = new Vector2d(-26.7575, 56.75).times(side);
-        Vector2d flowerBackoff = new Vector2d(-26.7575, 54.75).times(side);
-        Vector2d nextPickup = new Vector2d(57.5, 24.75).times(side);
+        Vector2d flowerBackoff = new Vector2d(-24, 54.75).times(side);
+        Vector2d flowerEntry = new Vector2d(-24, 56.75).times(side);
 
         TrajectoryActionBuilder preloadPath = builder
-                .strafeToConstantHeading(new Vector2d(-59, 11.2845).times(side), driveVelocity, driveAcceleration);
+                .strafeToConstantHeading(new Vector2d(-59, 10.75).times(side),
+                        driveVelocity, driveAcceleration);
 
         TrajectoryActionBuilder flowerApproachPath = preloadPath.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-26.616, 48.58).times(side), Math.toRadians(90) + rotation,
+                .strafeToLinearHeading(new Vector2d(-24, 48.58).times(side),
+                        Math.toRadians(90) + rotation,
                         driveVelocity, driveAcceleration);
 
         TrajectoryActionBuilder flowerEntryPath = flowerApproachPath.endTrajectory().fresh()
                 .waitSeconds(0.25)
-                .strafeToConstantHeading(flower, driveVelocity, driveAcceleration);
+                .strafeToConstantHeading(flowerEntry, driveVelocity, driveAcceleration);
 
         TrajectoryActionBuilder flowerPickupPath = flowerEntryPath.endTrajectory().fresh()
                 .waitSeconds(0.25)
@@ -147,7 +149,7 @@ public class MeepMeepTesting {
                 .waitSeconds(0.25)
                 .strafeToConstantHeading(flowerBackoff, driveVelocity, driveAcceleration);
 
-        // Match the contact estimate and push path in RedTwoTipAutoMainSide.
+        // Match the contact estimate and push path in RedTwoTipAutoMainSidePush.
         Vector2d pushContact = new Vector2d(-1.5, 55).times(side);
         double pushHeading = Math.toRadians(179.9) + rotation;
         double approachTangent = Math.atan2(pushContact.y - flowerBackoff.y, pushContact.x - flowerBackoff.x);
@@ -162,32 +164,38 @@ public class MeepMeepTesting {
                 .strafeToConstantHeading(new Vector2d(pushContact.x + 5 * side, pushContact.y),
                         pushVelocity, pushAcceleration);
 
+        double hivePassY = 36.8;
+        double retreatY = pushContact.y - 5.2 * side;
         TrajectoryActionBuilder secondShotPath = pushRobotPath.endTrajectory().fresh()
                 .setTangent(Math.toRadians(190) + rotation)
-                .splineToConstantHeading(new Vector2d(pushContact.x - 5 * side, pushContact.y - 4 * side),
+                .splineToConstantHeading(new Vector2d(pushContact.x - 5 * side, retreatY),
                         -Math.PI / 2 + rotation,
                         detourVelocity, detourAcceleration)
-                .splineToSplineHeading(new Pose2d(new Vector2d(22, 38).times(side), rotation), rotation,
+                .splineToConstantHeading(new Vector2d(22, hivePassY).times(side), rotation,
                         detourVelocity, detourAcceleration)
-                .strafeToConstantHeading(new Vector2d(30, 38).times(side), driveVelocity, driveAcceleration)
+                .strafeToConstantHeading(new Vector2d(30, hivePassY).times(side), driveVelocity, driveAcceleration)
+                .strafeToConstantHeading(new Vector2d(34, hivePassY).times(side), driveVelocity, driveAcceleration)
+                .splineToSplineHeading(new Pose2d(new Vector2d(48, 16).times(side), rotation),
+                        Math.toRadians(-45) + rotation, driveVelocity, driveAcceleration)
                 .splineToConstantHeading(new Vector2d(57, 10).times(side), rotation, driveVelocity, driveAcceleration)
-                .strafeToConstantHeading(new Vector2d(61, 10).times(side), driveVelocity, driveAcceleration);
+                .strafeToConstantHeading(new Vector2d(58.5, 10).times(side), driveVelocity, driveAcceleration);
 
         TrajectoryActionBuilder nextApproachPath = secondShotPath.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(44.79, 22.5).times(side), driveVelocity, driveAcceleration);
-
-        TrajectoryActionBuilder nextPickupPath = nextApproachPath.endTrajectory().fresh()
-                .strafeToLinearHeading(nextPickup, rotation, driveVelocity, driveAcceleration)
-                .waitSeconds(0.25)
-                .strafeToConstantHeading(new Vector2d(56, 24.75).times(side), driveVelocity, driveAcceleration)
-                .waitSeconds(0.25)
-                .strafeToConstantHeading(nextPickup, driveVelocity, driveAcceleration)
-                .waitSeconds(0.25)
-                .strafeToLinearHeading(new Vector2d(52.659, 22.97).times(side), Math.toRadians(15) + rotation,
+                .strafeToLinearHeading(new Vector2d(48, 18).times(side), rotation, driveVelocity, driveAcceleration);
+        TrajectoryActionBuilder nextEntryPath = nextApproachPath.endTrajectory().fresh()
+                .setTangent(Math.PI / 2 + rotation)
+                .splineToConstantHeading(new Vector2d(48, 22.5).times(side), rotation, driveVelocity, driveAcceleration)
+                .strafeToConstantHeading(new Vector2d(57, 22.5).times(side), driveVelocity, driveAcceleration);
+        TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
+                .waitSeconds(0.5)
+                .strafeToConstantHeading(new Vector2d(55, 23).times(side), driveVelocity, driveAcceleration)
+                .strafeToConstantHeading(new Vector2d(57.25, 22).times(side), driveVelocity, driveAcceleration)
+                .waitSeconds(0.3);
+        TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(54, 25).times(side), Math.toRadians(26) + rotation,
                         driveVelocity, driveAcceleration)
-                .waitSeconds(0.67);
-
-        TrajectoryActionBuilder parkPath = nextPickupPath.endTrajectory().fresh()
+                .waitSeconds(0.25);
+        TrajectoryActionBuilder parkPath = thirdShotPath.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(48.78, 54.266).times(side), rotation,
                         pathVelocity(kinematics, 67, NATIONALS_MAX_ANGULAR_VELOCITY),
                         new ProfileAccelConstraint(-67, 67));
@@ -195,7 +203,7 @@ public class MeepMeepTesting {
         // Play the drivetrain route and its explicit waits without FTC hardware actions.
         return new SequentialAction(preloadPath.build(), flowerApproachPath.build(), flowerEntryPath.build(),
                 flowerPickupPath.build(), pushRobotPath.build(), secondShotPath.build(), nextApproachPath.build(),
-                nextPickupPath.build(), parkPath.build());
+                nextEntryPath.build(), nextPickupPath.build(), thirdShotPath.build(), parkPath.build());
     }
 
     private static VelConstraint pathVelocity(MecanumKinematics kinematics, double maxWheelVel, double maxAngVel) {
