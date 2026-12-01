@@ -98,7 +98,7 @@ public class BlueTwoTipAutoMainSideNoPush extends LinearOpMode {
                 .setTangent(Math.toRadians(110))
                 .splineToConstantHeading(new Vector2d(13, hivePassY), Math.PI,
                         detourVelocity, detourAcceleration)
-                .splineToSplineHeading(new Pose2d(-22, hivePassY, Math.toRadians(-0.1)), Math.PI,
+                .splineToConstantHeading(new Vector2d(-22, hivePassY), Math.PI,
                         detourVelocity, detourAcceleration)
                 .strafeToConstantHeading(new Vector2d(-30, hivePassY),
                         pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))

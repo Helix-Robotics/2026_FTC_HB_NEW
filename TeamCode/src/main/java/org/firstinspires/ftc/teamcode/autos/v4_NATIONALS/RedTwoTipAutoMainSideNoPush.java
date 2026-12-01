@@ -98,7 +98,7 @@ public class RedTwoTipAutoMainSideNoPush extends LinearOpMode {
                 .setTangent(Math.toRadians(-70))
                 .splineToConstantHeading(new Vector2d(-13, hivePassY), 0,
                         detourVelocity, detourAcceleration)
-                .splineToSplineHeading(new Pose2d(22, hivePassY, Math.toRadians(179.9)), 0,
+                .splineToConstantHeading(new Vector2d(22, hivePassY), 0,
                         detourVelocity, detourAcceleration)
                 .strafeToConstantHeading(new Vector2d(30, hivePassY),
                         pathVelocity(40, Math.PI * 1.25), new ProfileAccelConstraint(-30, 40))
