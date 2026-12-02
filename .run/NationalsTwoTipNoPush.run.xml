@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Nationals — Two-Tip No Push" type="Application" factoryName="Application">
+    <option name="ALTERNATIVE_JRE_PATH" value="jbr-21" />
+    <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+    <option name="MAIN_CLASS_NAME" value="com.example.meepmeeptesting.MeepMeepTesting" />
+    <option name="PROGRAM_PARAMETERS" value="no-push" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <module name="2026_FTC_HB_NEW.MeepMeepTesting.main" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

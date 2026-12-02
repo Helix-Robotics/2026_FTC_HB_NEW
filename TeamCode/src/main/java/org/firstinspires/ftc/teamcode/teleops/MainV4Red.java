@@ -348,6 +348,26 @@ public class MainV4Red extends MainV3Red {
             }
         }
 
+
+
+
+
+
+
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
         if (!hasHiveTarget && Double.isFinite(hiveHeading)) {
             if (Double.isFinite(heldHeading)) {
                 heldHeading = heading;

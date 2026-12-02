@@ -13,3 +13,10 @@ repositories {
 dependencies {
     implementation 'com.acmerobotics.roadrunner:MeepMeep:0.1.7'
 }
+
+// Package the field image from the location used by the original launcher.
+tasks.named('processResources') {
+    from('src/main/java') {
+        include 'com/example/meepmeeptesting/biobuzz-map.png'
+    }
+}
