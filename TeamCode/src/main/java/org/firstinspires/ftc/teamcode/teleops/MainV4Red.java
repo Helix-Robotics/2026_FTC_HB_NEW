@@ -22,7 +22,7 @@ public class MainV4Red extends MainV3Red {
 
     public static double headingP = 0.05;
     public static double headingD = 0.01;
-    public static double maxTurnPower = 0.25;
+    public static double maxTurnPower = 0.67;
     public static double turnStickDeadband = 0.08;
     public static double hiveCornerDifferenceInches = 3;
 
