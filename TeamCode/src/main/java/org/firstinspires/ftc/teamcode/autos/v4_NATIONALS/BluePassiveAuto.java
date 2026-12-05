@@ -37,7 +37,7 @@ public class BluePassiveAuto extends LinearOpMode {
         Localizer localizer = md.getLocalizer();
 
         TrajectoryActionBuilder tab0 = md.actionBuilder(initialPose)
-                .strafeToLinearHeading(new Vector2d(-58.5, -10.25), Math.toRadians(173.5));
+                .strafeToLinearHeading(new Vector2d(-58.5, -10.25), Math.toRadians(175));
 
         TrajectoryActionBuilder tab1 = tab0.endTrajectory().fresh()
                 .waitSeconds(0.25);
@@ -50,7 +50,12 @@ public class BluePassiveAuto extends LinearOpMode {
         TrajectoryActionBuilder tab3 = tab2.endTrajectory().fresh()
                 .setTangent(-Math.PI / 2)
                 .splineToConstantHeading(new Vector2d(-48.0, -25.5), Math.PI)
-                .strafeToConstantHeading(new Vector2d(-56.5, -25.5));
+
+
+                .strafeToLinearHeading(new Vector2d(-56.5,  -25.5), Math.toRadians(175));
+
+
+
 
 
 
@@ -62,9 +67,16 @@ public class BluePassiveAuto extends LinearOpMode {
 
         TrajectoryActionBuilder tab3__4 = tab3.endTrajectory().fresh()
                 .waitSeconds(0.5)
-                .strafeToConstantHeading(new Vector2d(-54.5, -25))
-                .strafeToConstantHeading(new Vector2d(-56.5, -26))
-                .waitSeconds(0.3);
+
+
+                .strafeToLinearHeading(new Vector2d(-54.5,  -25), Math.toRadians(-175))
+
+
+
+                .strafeToLinearHeading(new Vector2d(-56.5,  -26), Math.PI)
+
+
+                .waitSeconds(0.5);
 
 
 
