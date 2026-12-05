@@ -186,25 +186,33 @@ public abstract class ShooterAbstract {
 
                 if (shootTimer.milliseconds() >= shot_count * shoot_time_ms) {
 
+                    feeder.closeGate();
+
+
                     if (usesV3Alignment()) {
-                        feeder.slowfeed();
+                        feeder.slowfeedNoGate();
                     } else {
-                        feeder.startV4ExtraSlowFeed();
+                        feeder.startV4ExtraSlowFeedNoGate();
                     }
 
                     if (hold) {
+
+                        feeder.closeGate();
+
+
                         shooter.setVelocity(targetVelocity / 1.67);
                         robot.turnToTag(false, usesV3Alignment());
                         intake.in();
 
                         if (usesV3Alignment()) {
-                            feeder.slowfeed();
+                            feeder.slowfeedNoGate();
                         } else {
-                            feeder.startV4ExtraSlowFeed();
+                            feeder.startV4ExtraSlowFeedNoGate();
                         }
 
 
                     } else {
+                        feeder.closeGate();
                         shooter.setVelocity(0);
                         robot.turnToTag(false, usesV3Alignment());
                         intake.stop();

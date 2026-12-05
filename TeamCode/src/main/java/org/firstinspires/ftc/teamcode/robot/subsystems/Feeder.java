@@ -61,8 +61,26 @@ public class Feeder {
         setPower(0.5);
     }
 
+
+    public void slowfeedNoGate() {
+
+    }
+
+    public void V4ExtraSlowFeedNoGate() {
+
+
+        setPower(0.99);
+
+    }
+
     public void startV4ExtraSlowFeed() {
         V4ExtraSlowFeed();
+    }
+
+
+    public void startV4ExtraSlowFeedNoGate() {
+
+
     }
 
     public void V4ExtraSlowFeed() {

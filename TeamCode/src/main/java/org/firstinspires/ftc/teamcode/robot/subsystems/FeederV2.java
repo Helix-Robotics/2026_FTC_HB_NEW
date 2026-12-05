@@ -191,6 +191,14 @@ public class FeederV2 extends Feeder{
         openGate();
     }
 
+
+    @Override
+    public void slowfeedNoGate() {
+        setPower(0.6);
+    }
+
+
+
     @Override
     public void startV4ExtraSlowFeed() {
 
@@ -198,26 +206,30 @@ public class FeederV2 extends Feeder{
         V4ExtraSlowFeed();
     }
 
+
+    @Override
+    public void startV4ExtraSlowFeedNoGate() {
+
+        rampdownFeeder.reset();
+        V4ExtraSlowFeedNoGate();
+    }
+
     @Override
     public void V4ExtraSlowFeed() {
 
-
-//        if (rampdownFeeder.milliseconds() < 50) {
-//            setPower(0.99);
-//        } else if (rampdownFeeder.milliseconds() < 100) {
-//            setPower(0.7);
-//
-//        } else if (rampdownFeeder.milliseconds() < 150) {
-//            setPower(0.5);
-//
-//        } else {
-//            setPower(0.35);
-//        }
 
 
 
         setPower(0.99);
         openGate();
+    }
+
+    @Override
+    public void V4ExtraSlowFeedNoGate() {
+
+
+        setPower(0.99);
+
     }
 
     @Override
