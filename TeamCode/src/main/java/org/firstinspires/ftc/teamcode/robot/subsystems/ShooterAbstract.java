@@ -177,13 +177,33 @@ public abstract class ShooterAbstract {
                 shooter.setVelocity(targetVelocity);
                 intake.shootingIntake();
 
+                if (usesV3Alignment()) {
+                    feeder.slowfeed();
+                } else {
+                    feeder.startV4ExtraSlowFeed();
+                }
+
+
                 if (shootTimer.milliseconds() >= shot_count * shoot_time_ms) {
-                    feeder.stopfeed();
-                    //light.green();
+
+                    if (usesV3Alignment()) {
+                        feeder.slowfeed();
+                    } else {
+                        feeder.startV4ExtraSlowFeed();
+                    }
+
                     if (hold) {
                         shooter.setVelocity(targetVelocity / 1.67);
                         robot.turnToTag(false, usesV3Alignment());
                         intake.in();
+
+                        if (usesV3Alignment()) {
+                            feeder.slowfeed();
+                        } else {
+                            feeder.startV4ExtraSlowFeed();
+                        }
+
+
                     } else {
                         shooter.setVelocity(0);
                         robot.turnToTag(false, usesV3Alignment());
