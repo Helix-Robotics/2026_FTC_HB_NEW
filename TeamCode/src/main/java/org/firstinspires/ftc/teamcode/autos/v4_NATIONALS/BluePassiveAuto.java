@@ -87,7 +87,7 @@ public class BluePassiveAuto extends LinearOpMode {
 
 
         TrajectoryActionBuilder tab4 = tab3_4.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-47, -57.266), Math.PI);
+                .strafeToLinearHeading(new Vector2d(-47, -51.5), Math.PI);
 
 
 
