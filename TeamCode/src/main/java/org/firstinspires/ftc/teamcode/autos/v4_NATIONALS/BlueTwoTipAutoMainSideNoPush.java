@@ -135,16 +135,22 @@ public class BlueTwoTipAutoMainSideNoPush extends LinearOpMode {
                 .setTangent(-Math.PI / 2)
                 .splineToConstantHeading(new Vector2d(-48, -22.5), Math.PI,
                         collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(-57, -22.5),
-                        collectionVelocity, collectionAcceleration);
+
+
+                .strafeToLinearHeading(new Vector2d(-58,  -22.5), Math.toRadians(175));
+
+
 
         TrajectoryActionBuilder nextPickupPath = nextEntryPath.endTrajectory().fresh()
                 .waitSeconds(0.5)
-                .strafeToConstantHeading(new Vector2d(-55, -23),
-                        collectionVelocity, collectionAcceleration)
-                .strafeToConstantHeading(new Vector2d(-57.25, -22.0),
-                        collectionVelocity, collectionAcceleration)
-                .waitSeconds(0.3);
+
+
+                .strafeToLinearHeading(new Vector2d(-56,  -23), Math.toRadians(-175))
+
+                .strafeToLinearHeading(new Vector2d(-58.25,  -22.0), Math.PI)
+
+
+                .waitSeconds(0.5);
 
         TrajectoryActionBuilder thirdShotPath = nextPickupPath.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(-54, -25), Math.toRadians(-154),

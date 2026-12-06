@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.utils.Localizer;
 import java.util.Arrays;
 
 @Config
-@Autonomous(name = "Shark", group = "Autonomous")
+//@Autonomous(name = "Shark", group = "Autonomous")
 public class SharkSpecialAuto extends LinearOpMode {
 
     protected CommandAbstract robot;
