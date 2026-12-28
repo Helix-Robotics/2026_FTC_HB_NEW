@@ -140,36 +140,25 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class Arm {
 
-
     public Servo arm;
-
-
     public double position;
-
 
     public Arm(HardwareMap hw){
         arm = hw.get(Servo.class, "arm");
         arm.setDirection(Servo.Direction.REVERSE);
-
     }
-
 
     public void setPosition(double position){
         this.position = position;
         arm.setPosition(position);
     }
 
-
     public void down() {
-
         setPosition(0.99);
-
     }
 
     public void flowerShake() {
-
         setPosition(0.95);
-
     }
 
     public void up() {
@@ -178,13 +167,8 @@ public class Arm {
 
     public class ArmDownAction implements Action {
 
-        //private boolean hold = false;
-
-
-        // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-
             down();
             return false;
         }
@@ -196,10 +180,6 @@ public class Arm {
 
     public class ArmUpAction implements Action {
 
-        //private boolean hold = false;
-
-
-        // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             up();
@@ -213,10 +193,6 @@ public class Arm {
 
     public class FlowerShakeUp implements Action {
 
-        //private boolean hold = false;
-
-
-        // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             flowerShake();
@@ -226,12 +202,6 @@ public class Arm {
     }
 
     public Action flowerShakeUp() {return new FlowerShakeUp(); }
-
-
-
-
-
-
 
 }
 

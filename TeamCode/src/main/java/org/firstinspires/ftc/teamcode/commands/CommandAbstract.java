@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.commands;
 
 import com.acmerobotics.roadrunner.Pose2d;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.robot.subsystems.Arm;
@@ -25,13 +26,6 @@ public abstract class CommandAbstract {
     public Light light;
     public Arm arm;
 
-
-
-
-
-    //private LedController ledController;
-
-
     protected HardwareMap hardwareMap;
     protected boolean isAiming = false;
     protected boolean isBlue = false;
@@ -45,9 +39,6 @@ public abstract class CommandAbstract {
     public static double V4_TX_TARGET_RED_RIGHT = -3.2; // 34
     public static double V4_TX_TARGET_RED_LEFT = 5.0;  // 33
 
-
-
-
     public static double V3_STRAIGHT_TX_TARGET_BLUE_LEFT = 2.5;  // 41
     public static double V3_STRAIGHT_TX_TARGET_BLUE_RIGHT = 2.5; // 42
     public static double V3_STRAIGHT_TX_TARGET_RED_RIGHT = 2.5; // 34
@@ -57,18 +48,6 @@ public abstract class CommandAbstract {
     public static double V4_STRAIGHT_TX_TARGET_BLUE_RIGHT = 2.5; // 42
     public static double V4_STRAIGHT_TX_TARGET_RED_RIGHT = 2.5; // 34
     public static double V4_STRAIGHT_TX_TARGET_RED_LEFT = 2.5;  // 33
-
-
-    public static double TX_TARGET_RED_Special = 0.5; // This is for auto  // 3.9 furthest to the right position for red in the teleop
-    public static double TX_TARGET_BLUE_Special = -2.0; // This is for auto
-
-
-
-
-    
-
-
-
 
 
     public static double TX_TOLERANCE = 0.1; // 0.08
@@ -81,7 +60,6 @@ public abstract class CommandAbstract {
 
     public static double ALIGN_CAP_POWER = 0.4;
 
-    //double distance = getDistanceFromGoal(); my changes for the variable tx
 
     public enum ALIGN_STATUS {
         PENDING,
@@ -111,15 +89,6 @@ public abstract class CommandAbstract {
         this.shooter = shooter;
         this.shooter.setRobot(this);
         this.arm = arm;
-        //intake = new Intake(hardwareMap);
-        //feeder = new Feeder(hardwareMap);
-        //light = new Light(hardwareMap);
-        //shooter = new Shooter(hardwareMap, feeder, intake, light);
-        //gate = new Gate(hardwareMap);
-
-
-        //ledController = new LedController(hardwareMap);
-
         createShooterInstances();
 
     }
@@ -129,9 +98,7 @@ public abstract class CommandAbstract {
     }
 
     public abstract void createShooterInstances();
-
-
-
+    
     // run every loop
     public void update() {
         helixLocaliser.updateLocalisation();
@@ -158,9 +125,7 @@ public abstract class CommandAbstract {
 
 
 
-    public void shootingIntake() {
-        intake.shootingIntake();
-    }
+
 
     public void setShooterVelocity(double targetVelocity) {
         shooter.setVelocity(targetVelocity);
@@ -214,9 +179,7 @@ public abstract class CommandAbstract {
 
     public void intakeDirection(boolean reverse) {intake.setReverse(reverse);}
 
-    /*public void setintakePower(double intakepower){
-        intake.setPower(intakepower);
-    }*/
+
 
     //public void red() {light.red();}
     public void orange() {light.orange();}
@@ -229,10 +192,6 @@ public abstract class CommandAbstract {
     public void purple() {light.purple();}
     public void pink() {light.pink();}
     public void white() {light.white();}
-
-//    public void setintake(double power) {intake.setintake(power);}
-
-    // get launch state
 
 
 
@@ -247,6 +206,14 @@ public abstract class CommandAbstract {
     }
 
     public double getDistanceFromTag() { return vision.getDistanceToTagOnField(); }
+
+    public double getDistanceToVisibleTag(LLResult frame) {
+        if (frame != null && frame.isValid() && frame.getFiducialResults() != null
+                && !frame.getFiducialResults().isEmpty()) {
+            return getDistanceFromTag();
+        }
+        return -1;
+    }
 
     public double getCameraTagX(){
         return vision.getTagX();
@@ -650,7 +617,7 @@ public abstract class CommandAbstract {
         return new TurnToTagLongShootingActions();
     }
 
-     **/
+
 
 
 
@@ -679,7 +646,7 @@ public abstract class CommandAbstract {
 
 
     public boolean turnToTagVariableFarShootingO(){
-        /**
+
 
      
         double txTarget = TX_TARGET_RED_Special;
@@ -715,7 +682,7 @@ public abstract class CommandAbstract {
         }
         drivetrain.drive(0, 0, turnPower);
         return false;
-         **/
+
 
         //double distance = getDistanceFromGoal();  just for now
 
@@ -730,14 +697,14 @@ public abstract class CommandAbstract {
         double maxTurnPower = ALIGN_CAP_POWER;
 
 
-        /**
+
         // Decide which target to use for Blue Alliance
         if (isBlue){
             // Note: Depending on your tuning, you might want this to be negative
             // e.g., txTarget = -shooter.variableTXCalc(distance);
             txTarget = TX_TARGET_BLUE_Special;
         }
-         **/
+
 
         // invalid result
         //if(tagX < -180) {
@@ -745,7 +712,7 @@ public abstract class CommandAbstract {
             //return true;
         //}
 
-        /**
+
         //double txTarget = shooter.variableTXCalc(distance);
         //double error = tagX - txTarget;
 
@@ -763,11 +730,11 @@ public abstract class CommandAbstract {
 
         drivetrain.drive(0, 0, turnPower);
         return false;
-         **/
+
         return false;
     }
 
-
+            **/
 
 
     public Pose2d getPodPose(){
@@ -809,11 +776,6 @@ public abstract class CommandAbstract {
     }
 
     public double getDistanceFromGoalFused() { return helixLocaliser.getDistanceFromGoal(isBlue);}
-
-    //public double getDistanceFromGoal() {
-      //  return getDistanceFromTag();  just  for now
-    //}
-
 
     public double getFilteredCameraTagX(int... desiredIds) {
         return vision.getFilteredTagX(desiredIds);

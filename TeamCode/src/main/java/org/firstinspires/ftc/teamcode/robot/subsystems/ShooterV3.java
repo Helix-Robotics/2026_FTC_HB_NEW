@@ -12,21 +12,21 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 @Config
 public class ShooterV3 extends ShooterAbstract {
 
-    public static double V2_SHOOTER_P = 25.0;
-    public static double V2_SHOOTER_I = 0.0;
-    public static double V2_SHOOTER_D = 1.25;
-    public static double V2_SHOOTER_F = 12.7; //15.67;
+    public static double V3_SHOOTER_P = 25.0;
+    public static double V3_SHOOTER_I = 0.0;
+    public static double V3_SHOOTER_D = 1.25;
+    public static double V3_SHOOTER_F = 12.7; //15.67;
 
-    public static double V2_SHOOTER_P_FAR = 26.5;
-    public static double V2_SHOOTER_I_FAR = 0.0;
-    public static double V2_SHOOTER_D_FAR = 1.5;
-    public static double V2_SHOOTER_F_FAR = 13.05; //15.67;
+    public static double V3_SHOOTER_P_FAR = 26.5;
+    public static double V3_SHOOTER_I_FAR = 0.0;
+    public static double V3_SHOOTER_D_FAR = 1.5;
+    public static double V3_SHOOTER_F_FAR = 13.05; //15.67;
 
-    public static double V2_TARGET_VELOCITY = 1175.0; //  1160.0;
-    public static double V2_MIN_VELOCITY = 1125.0; // 1110.0;
+    public static double V3_TARGET_VELOCITY = 1175.0; //  1160.0;
+    public static double V3_MIN_VELOCITY = 1125.0; // 1110.0;
 
-    public static int V2_READY_CYCLES = 5; //2
-    public static int V2_FEED_DELAY_CYCLES = 0;
+    public static int V3_READY_CYCLES = 5; //2
+    public static int V3_FEED_DELAY_CYCLES = 0;
 
     public static boolean isV3 = true;
 
@@ -47,38 +47,32 @@ public class ShooterV3 extends ShooterAbstract {
 
     @Override
     public void updateShooterPID() {
-        setShooterPID(V2_SHOOTER_P, V2_SHOOTER_I, V2_SHOOTER_D, V2_SHOOTER_F);
+        setShooterPID(V3_SHOOTER_P, V3_SHOOTER_I, V3_SHOOTER_D, V3_SHOOTER_F);
     }
 
     @Override
     public void updateShooterPIDFar() {
-        setShooterPID(V2_SHOOTER_P_FAR, V2_SHOOTER_I_FAR, V2_SHOOTER_D_FAR, V2_SHOOTER_F_FAR);
+        setShooterPID(V3_SHOOTER_P_FAR, V3_SHOOTER_I_FAR, V3_SHOOTER_D_FAR, V3_SHOOTER_F_FAR);
     }
 
     @Override
     public void setShooterVelocity() {
-        this.targetVelocity = V2_TARGET_VELOCITY;
-        this.minVelocity = V2_MIN_VELOCITY;
+        this.targetVelocity = V3_TARGET_VELOCITY;
+        this.minVelocity = V3_MIN_VELOCITY;
     }
 
     @Override
     public void setCycles(){
-        readyCycles = V2_READY_CYCLES;
-        feedDelayCycles = V2_FEED_DELAY_CYCLES;
+        readyCycles = V3_READY_CYCLES;
+        feedDelayCycles = V3_FEED_DELAY_CYCLES;
     }
 
  
 
     @Override
     public boolean isReady() {
-
-
         double vel = getVelocity();
-
         boolean isReadyVal = (vel > minVelocity);
-        /*boolean isReadyVal = (vel < -500.0);
-        return isReadyVal;*/
-
         return isReadyVal;
     }
 
@@ -140,21 +134,6 @@ public class ShooterV3 extends ShooterAbstract {
     @Override
     public void sensorShoot(boolean shotRequested, int shot_count) {
 
-//        // stop shooting if feeder empt
-//        if (isStorageEmpty()) {
-//            if (launchState != LaunchState.IDLE) {
-//                stop();
-//            } else {
-//                feeder.stopfeed();
-//            }
-//
-//            light.green();
-//            return;
-//        }
-
-//        if (launchState != LaunchState.IDLE) {
-//            light.yellow();
-//        }
 
         switch (launchState) {
 
@@ -214,10 +193,6 @@ public class ShooterV3 extends ShooterAbstract {
 
                 if (shootTimer.milliseconds() >= shot_count * shoot_time_ms) {
                     feeder.stopfeed();
-
-//                    shooter.setVelocity(
-//                            hold ? targetVelocity / 1.67 : 0
-//                    );
 
                     launchState = LaunchState.IDLE;
                     light.blue();

@@ -12,13 +12,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Feeder {
     public CRServo feeder;
-
     protected double feedMs = 0;
     public static double FEED_MS = 3000;
 
     public boolean  hasGate = false;
 
-    public double power = 0.0;
+    public double power = 0;
     public double position = 0;
 
     public Feeder(HardwareMap hw){
@@ -61,16 +60,12 @@ public class Feeder {
         setPower(0.5);
     }
 
-
     public void slowfeedNoGate() {
 
     }
 
     public void V4ExtraSlowFeedNoGate() {
-
-
         setPower(0.99);
-
     }
 
     public void startV4ExtraSlowFeed() {
@@ -79,7 +74,6 @@ public class Feeder {
 
 
     public void startV4ExtraSlowFeedNoGate() {
-
 
     }
 
@@ -104,12 +98,11 @@ public class Feeder {
     }
 
     public void setReverse(boolean reverse) {
-        //We can't set reverse in Feeder with servo
+
     }
 
     public void closeGate() {
         //v1 doesn't have gate
-
     }
 
     public void openGate() {
@@ -129,8 +122,6 @@ public class Feeder {
     public void intakeFeed(boolean request) {
 
     }
-
-
 
     public void veryslowfeed() {
 

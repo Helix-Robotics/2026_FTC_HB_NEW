@@ -48,6 +48,7 @@ public abstract class ShooterAbstract {
     protected int readyCycles = 0;
     protected int feedDelayCycles = 0;
     private double shooterVel = 0.0;
+
     public boolean hold = false;
 
 
@@ -100,8 +101,6 @@ public abstract class ShooterAbstract {
                     robot.turnToTag(alignStatus, usesV3Alignment());
                     robot.turnToTag(alignStatus, usesV3Alignment());
                     robot.turnToTag(alignStatus, usesV3Alignment());
-
-
                     robot.straightTurnToTag(straightAlign, usesV3Alignment());
                     robot.straightTurnToTag(straightAlign, usesV3Alignment());
                     robot.straightTurnToTag(straightAlign, usesV3Alignment());
@@ -273,9 +272,7 @@ public abstract class ShooterAbstract {
         this.minVelocity = rpm - 50;
     }
 
-//    public void turnToTagStatus(boolean status) {
-//        this.status = status;
-//    }
+
 
     public void updateShooterPID() {
         setShooterPID(SHOOTER_P, SHOOTER_I, SHOOTER_D, SHOOTER_F);
@@ -343,16 +340,6 @@ public abstract class ShooterAbstract {
     public Action closeLaunchAction() {
         return new closeLaunch();
     }
-
-    /*if (gamepad2.right_trigger > 0.5) {
-                robot.shooter.turnToTagStatus(false);
-                robot.shooter.updateShooterPID();
-                robot.shooter.rpmSet(1175.0);
-            }
-            robot.shoot(gamepad2.right_trigger > 0.75, 5); */
-
-
-
 
 
 

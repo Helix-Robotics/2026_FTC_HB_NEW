@@ -35,6 +35,7 @@ public class Light {
     public final double lgreen = 0.444;
     public final double green = 0.500;
     public final double azure = 0.555;
+
     public final double blue = 0.611;
     public final double indigo = 0.666;
     public final double purple = 0.722;
@@ -58,6 +59,7 @@ public class Light {
     public void lgreen() {setColour(lgreen);}
     public void green() {setColour(green);}
     public void azure() {setColour(azure);}
+
     public void blue() {setColour(blue);}
     public void indigo() {setColour(indigo);}
     public void purple() {setColour(purple);}
@@ -68,10 +70,6 @@ public class Light {
 
     public class RedLight implements Action {
 
-        //private boolean hold = false;
-
-
-        // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             //red();
@@ -81,7 +79,5 @@ public class Light {
     }
 
     public Action redlightAction() {return new RedLight(); }
-
-
 
 }

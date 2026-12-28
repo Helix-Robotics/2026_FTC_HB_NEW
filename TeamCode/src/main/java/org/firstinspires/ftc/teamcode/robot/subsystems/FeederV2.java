@@ -13,10 +13,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class FeederV2 extends Feeder{
     public DcMotorEx motorFeeder;
-    protected final ElapsedTime breakDelay = new ElapsedTime();
 
     protected final ElapsedTime rampdownFeeder = new ElapsedTime();
-    protected final ElapsedTime intakeActionDelay = new ElapsedTime();
+
     public Servo gate;
     public DigitalChannel breakBeamStart;
     public DigitalChannel breakBeamEnd;
@@ -25,30 +24,13 @@ public class FeederV2 extends Feeder{
     public Intake intake;
     public ShooterV3 shooter;
 
-    private long count = 0;
-    private int breakCycles;
-
     boolean timerchecked = false;
-
     private static double FEED_MS_V2 = 500;
-
     private double gatePos;
-
-
-    private static final long FEED_TIMEOUT_MS = 1000;
-    private static final int MAX_BALLS = 3;
-
-    private long lastBallTime = 0;
-    private int ballsPassed = 0;
-    private boolean wasBeamBlocked = false;
-    private boolean previousRequestActive = false;
     public boolean feedRequested;
     public boolean outRequested;
     public boolean intakeRequested;
-    private long feedStartTime = 0;
-
     public static int SENSOR_CONFIRM_CYCLES = 5;
-
     private int fullCycles = 0;
     private int emptyCycles = 0;
 
@@ -58,12 +40,10 @@ public class FeederV2 extends Feeder{
 
         this.intake = intake;
 
-        breakBeamStart = hw.get(
-                DigitalChannel.class, "breakbeamstart");
+        breakBeamStart = hw.get(DigitalChannel.class, "breakbeamstart");
         breakBeamStart.setMode(DigitalChannel.Mode.INPUT);
 
-        breakBeamEnd = hw.get(
-                DigitalChannel.class, "breakbeamend");
+        breakBeamEnd = hw.get(DigitalChannel.class, "breakbeamend");
         breakBeamEnd.setMode(DigitalChannel.Mode.INPUT);
 
         light = intake.light;
@@ -123,21 +103,17 @@ public class FeederV2 extends Feeder{
     @Override
     public void update() {
         setPower(power);
+
         updateStorageState();
         if (getStorageState() == StorageState.FULL) {
             light.green();
-//            if (!timerchecked) {
-//                intakeActionDelay.reset();
-//                timerchecked = true;
-//            }
-//            if (intakeActionDelay.milliseconds() < 750) {
-//                unFoul();
-//            }
         }
+
         if (getStorageState() == StorageState.PARTIAL) {
             light.yellow();
             timerchecked = false;
         }
+
         if (getStorageState() == StorageState.EMPTY) {
             light.blue();
             timerchecked = false;

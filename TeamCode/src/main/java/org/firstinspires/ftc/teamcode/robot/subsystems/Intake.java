@@ -13,13 +13,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class Intake {
     protected final ElapsedTime jamTimer = new ElapsedTime();
-    protected final ElapsedTime outtakeTime = new ElapsedTime();
+
     public DcMotorEx intake;
 
     public Light light;
     private double power = 0;
-
-    private int unjamming;
 
     public static boolean intaking = false;
 
@@ -27,7 +25,7 @@ public class Intake {
     public static boolean outtaking = false;
 
     public static double jamDelay = 0.5;
-    public static double restartIntakeDelay = 1.0;
+
 
     public Intake(HardwareMap hw) {
 
@@ -36,7 +34,6 @@ public class Intake {
         light = new Light(hw);
         light.setIntake(this);
 
-        //intake.setDirection(DcMotorSimple.Direction.REVERSE); //not for new intake position
     }
 
 
@@ -106,11 +103,7 @@ public class Intake {
         setPower(-0.8);
     }
 
-//    public void unjamIntake() {
-//        out();
-//
-//        light.purple();
-//    }
+
 
     public boolean checkIn() {
         return intaking;
@@ -168,7 +161,7 @@ public class Intake {
 
     public boolean isJammed() {
 
-        return intaking && power < 0 && jamTimer.seconds() >= jamDelay && getVel() <50.0;
+        return intaking && power < 0 && jamTimer.seconds() >= jamDelay && getVel() < 50.0;
 
     }
 
