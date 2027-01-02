@@ -134,16 +134,16 @@ public class MainV4Red extends MainV3Red {
             }
         }
 
-        if (gamepad2.dpadUpWasPressed()) {
-
-            if (!robot.intake.holdIntakeCheck()) {
-                robot.intake.hold();
-                robot.feeder.stopfeed();
-            } else {
-                robot.intake.stop();
-                robot.feeder.stopfeed();
-            }
-        }
+//        if (gamepad2.dpadUpWasPressed()) {
+//
+//            if (!robot.intake.holdIntakeCheck()) {
+//                robot.intake.hold();
+//                robot.feeder.stopfeed();
+//            } else {
+//                robot.intake.stop();
+//                robot.feeder.stopfeed();
+//            }
+//        }
 
         if (gamepad2.aWasPressed() || gamepad2.bWasPressed()) {
             robot.stopshoot();
